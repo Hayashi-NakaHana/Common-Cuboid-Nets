@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f0">
+<meta name="description" content="同一张展开图能折成几种不同的长方体？追踪一格纸，比较两重至六重的折叠和折痕。">
+<title>长方体公共展开图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2309675e' d='M1 11L17 3L35 11V25L19 33L1 25Z'/%3E%3Cpath fill='none' stroke='ivory' d='M1 11L19 19L35 11M19 19V33'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="preload" as="fetch" href="data/atlas.json" crossorigin>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en';</script>
+</head>
+<body>
+<noscript>请启用 JavaScript 查看互动图鉴。 Enable JavaScript to play the foldings.</noscript>
+<div id="loadNotice" role="alert" hidden></div>
+<header id="top">
+ <a class="brand" href="#top" aria-label="Common Cuboid Nets">
+  <svg width="45" height="40" viewBox="0 0 48 43" aria-hidden="true">
+   <g stroke="#faf8f0" stroke-width="1.18" stroke-linejoin="round">
+    <path fill="#09675e" d="M1 14 18 5 46 17 29 26Z"/>
+    <path fill="#085650" d="M1 14 29 26V39L1 27Z"/>
+    <path fill="#b94f26" d="M29 26 46 17V30L29 39Z"/>
+    <path fill="none" d="M10 18 27 9M20 22 37 13M10 18V31M20 22V35M9 10 37 22V35"/>
+   </g>
+  </svg><span>Common <em>Cuboid</em> Nets</span>
+ </a>
+ <nav><a class="primary" href="#fold" data-en="Read">从头读</a><a href="#compare" data-en="Creases">折痕</a><a href="#atlas" data-en="Atlas">图鉴</a><a href="#six" data-en="Six boxes">六重构造</a><a href="#print" data-en="Print">纸样</a></nav>
+ <button id="lang" type="button" lang="en">English</button>
+</header>
+<div class="rail">
+ <details id="contents"><summary><svg viewBox="0 0 16 16" width="14" aria-hidden="true"><path d="M2 4H14M2 8H14M2 12H14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span data-en="Contents">目录</span></summary><div id="toc"></div></details>
+ <a href="#fold" data-en="Fold a net">折叠演示</a><a href="#atlas" data-en="Atlas">纸样图鉴</a><a href="#print" data-en="Downloads">下载</a>
+</div>
+<main>
+<div class="hero">
+ <div class="intro">
+  <small data-en="Folding geometry / Notes">折叠几何　/　交互研究笔记</small>
+  <h1 class="zh">长方体<br><em>公共展开图</em></h1>
+  <h1 class="en">Common<br><em>cuboid nets</em></h1>
+  <p class="zh">同一张由 <span class="m">22</span> 个方格拼成的展开图，<br>能折成几种不同的长方体？</p>
+  <p class="en">How many different cuboids can you fold from the same net of <span class="m">22</span> squares?</p>
+  <div class="by" data-en="Jianhua Lin　·　Independent researcher">林建华（Jianhua Lin）　·　独立研究者</div>
+  <div class="actions">
+    <a class="primary" id="start" href="#fold" data-en="Fold two boxes ↓">从两重折叠开始 ↓</a>
+    <a href="#compare" data-en="Creases">比较折痕</a>
+    <a href="#six" data-en="Six boxes">看六重构造</a>
+  </div>
+ </div>
+ <figure class="heroArt">
+  <svg id="heroArt" viewBox="0 0 520 477" role="group" aria-label="22 个方格，两种折法"></svg>
+  <figcaption id="heroCap"></figcaption>
+ </figure>
+</div>
+
+<section id="fold">
+ <small data-en="01　/　Two boxes">01　/　两重折叠</small>
+ <h2 data-en="Follow one square">跟着一个方格走</h2>
+ <p class="zh" id="followZh">先看橙色的那一格。折成细长盒时，它恰好盖住整个端面。换一种折法，它就和相邻的一格拼成了短盒的一个端面。</p>
+ <p class="en" id="followEn">Watch the orange square. It covers the entire end of the long box. In the shorter box, it shares an end with a neighbour.</p>
+ <div class="bench studio">
+  <div class="tabs" id="jump">
+   <button type="button" data-at="0" aria-pressed="true"><span data-en="Flat sheet">平纸</span><b class="m">22</b></button>
+   <button type="button" data-at="36"><span data-en="Long box">细长盒</span><b class="m">1 × 1 × 5</b></button>
+   <button type="button" data-at="90"><span data-en="Short box">短盒</span><b class="m">1 × 2 × 3</b></button>
+   <button type="button" data-at="100"><span data-en="Compare">并排比较</span><b class="m">5 &lt; 6</b></button>
+  </div>
+  <div class="stage" id="stageArea">
+   <canvas id="stage" width="1280" height="590" tabindex="0" aria-label="两种长方体的折叠演示"></canvas>
+   <button id="camera" type="button" title="重置视角" aria-label="重置视角" hidden><svg viewBox="0 0 22 22" width="20" aria-hidden="true"><path d="M4 9a7.2 7.2 0 1 1 1 7M4 3v6h6M8 11l3-2 3 2v3l-3 2-3-2Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></button>
+  </div>
+  <div class="sceneLine"><span id="phase"></span><span id="actionReadout"></span></div>
+  <div class="controlsLine">
+    <div class="keys" id="keys"></div>
+    <div class="rates" id="rates"><button type="button" data-speed="0.5">0.5×</button><button type="button" aria-pressed="true" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button></div>
+    <input id="timeline" type="range" min="0" max="100" step=".01" value="0" aria-label="演示进度">
+    <output class="m" for="timeline" id="pct">0%</output>
+  </div>
+  <div class="note" data-en="Select a square on the flat sheet to follow it. Drag a box to rotate it. The arrow keys move one hinge at a time.">点选平纸上的一格，跟着它看两种折法。拖动盒子旋转，按左右方向键逐轴折叠。</div>
+ </div>
+ <p class="zh">把盒子相对的两面配成一对，就能算出整张纸的面积。设三条边长为 <span class="m">p</span>、<span class="m">q</span>、<span class="m">r</span>，表面积为 <span class="m">N</span>，体积为 <span class="m">V</span>。</p>
+ <p class="en">Pair opposite faces. The three side lengths <span class="m">p</span>, <span class="m">q</span> and <span class="m">r</span> give the area <span class="m">N</span> and volume <span class="m">V</span>.</p>
+ <div class="formula"><math display="inline" aria-label="N = 2(pq + pr + qr)"><mi mathvariant="normal">N</mi><mo>=</mo><mn>2</mn><mo>(</mo><mi>pq</mi><mo>+</mo><mi>pr</mi><mo>+</mo><mi>qr</mi><mo>)</mo></math><math display="inline" aria-label="V = pqr"><mi mathvariant="normal">V</mi><mo>=</mo><mi>pqr</mi></math></div>
+ <div class="eqs" aria-label="两种尺寸和体积">
+  <div><span>1 × 1 × 5</span><span>2 (1 + 5 + 5) = 22</span><span>V = 5</span></div>
+  <div><span>1 × 2 × 3</span><span>2 (2 + 3 + 6) = 22</span><span>V = 6</span></div>
+ </div>
+ <p class="zh">两只盒子表面积相等，第二只却能多装 <span class="m">20%</span>。接下来看看，为了多装这一个小方块，纸上到底改了几条边。</p>
+ <p class="en">The two surfaces use exactly the same amount of paper, yet the second box holds <span class="m">20%</span> more. What changed on the sheet?</p>
+</section>
+
+<section id="compare">
+ <small data-en="02　/　Creases">02　/　折痕对照</small>
+ <h2 data-en="Which creases change?">哪几条折痕变了？</h2>
+ <p class="zh">蓝线标出折痕。在左图选一条蓝线，看看右图的同一条边还要不要折。</p>
+ <p class="en">Blue lines mark the creases. Pick one on the left. Does the same edge fold on the right?</p>
+ <div class="bench">
+  <div class="lineTools"><button type="button" class="foldToggle" id="turn" role="switch" aria-checked="true" aria-controls="compareNets stripSet"><span class="toggleTrack" aria-hidden="true"></span><span data-en="Show creases">显示折痕</span></button>
+   <button type="button" id="only" aria-pressed="false" aria-controls="compareNets" data-en="Changes only">只看不同处</button>
+  </div>
+  <div id="compareNets" class="pairs"></div>
+  <div class="legend" id="edgeLegend"></div>
+  <div class="note" id="compareCap" aria-live="polite"></div>
+ </div>
+ <p class="zh">第一种折法用到 <span class="m">13</span> 条单位边，第二种用到 <span class="m">12</span> 条，其中 <span class="m">10</span> 条相同。第一张图独有 <span class="m">3</span> 条，第二张图独有 <span class="m">2</span> 条。换句话说，只要改变 <span class="m">5</span> 条单位边的折叠状态。</p>
+ <p class="en">There are <span class="m">13</span> folded unit edges on the left and <span class="m">12</span> on the right. They share <span class="m">10</span> of them. Three appear only in the first pattern, two only in the second. Just five edges change.</p>
+</section>
+
+<section id="atlas">
+ <small data-en="03　/　Net atlas">03　/　纸样图鉴</small>
+ <h2 data-en="One sheet, several boxes">换一张纸，还能怎么折？</h2>
+ <p class="zh">试试 <span class="m">54</span> 格的纸样。它能折成一个细长的盒子，也能折成正方体。选一组尺寸看它怎样合拢，或点「全部连播」依次看完同一张纸的所有折法。</p>
+ <p class="en">Try the net of <span class="m">54</span> squares. The same sheet makes a long, narrow box and a cube. Choose a set of dimensions or select “Play all” to see each box take shape in turn.</p>
+ <div class="bench folio">
+  <div id="level" class="segments"></div>
+  <div class="pickRow"><label for="sheet" data-en="Net area">纸样面积</label><div class="paging"><button id="paperBack" type="button" aria-label="上一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7L9 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><select id="sheet" aria-label="纸样面积"></select><button id="paperNext" type="button" aria-label="下一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2L10 7L5 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div><span class="note" id="sheetIndex"></span></div>
+  <div id="sizes" class="sizes"></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="lineTools atlasModes" id="atlasJump">
+   <div class="segments">
+    <button type="button" data-view="net" data-en="Flat sheet">平纸</button>
+    <button type="button" data-view="box" data-en="Folded">成盒</button>
+    <button type="button" data-view="all" data-en="Compare">并排比较</button>
+   </div>
+   <button type="button" id="atlasCycle" data-en="Play all">全部连播</button>
+  </div>
+  <div class="stage" id="atlasArea">
+   <canvas id="atlasStage" tabindex="0" aria-label="纸样折叠演示"></canvas>
+   <button type="button" class="cam" id="atlasCamera" hidden data-en="Reset view">重置视角</button>
+   <button type="button" id="focusCell" aria-pressed="false" data-en="Zoom to square">放大选格</button>
+  </div>
+  <div class="sceneLine"><span id="atlasPhase"></span><span id="atlasAction"></span></div>
+  <div class="controlsLine">
+   <div class="keys" id="atlasKeys"></div>
+   <div class="rates" id="atlasRates"><button type="button" data-speed="0.5">0.5×</button><button type="button" aria-pressed="true" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button></div>
+   <input id="atlasTimeline" type="range" min="0" max="100" step=".0001" value="0" aria-label="图鉴播放进度">
+   <output class="m" for="atlasTimeline" id="atlasPct">0%</output>
+  </div>
+  <div class="note" id="playHint"></div>
+  <div class="lineTools creaseHead">
+   <span id="atlasCaption"></span><button type="button" class="foldToggle" id="sideAtlas" role="switch" aria-checked="true" aria-controls="stripSet compareNets"><span class="toggleTrack" aria-hidden="true"></span><span data-en="Show creases">显示折痕</span></button>
+  </div>
+  <div id="stripSet">
+   <canvas id="detail" aria-label="展开图与折痕"></canvas>
+  </div>
+  <div id="pan"><canvas id="overview" height="60" aria-label="整张纸的位置索引"></canvas><div class="panLine"><span data-en="Position">位置</span><input type="range" id="scroll" aria-label="局部位置" min="0" max="1000" value="500"><output for="scroll" id="where"></output></div>
+  <div class="note" data-en="Drag the orange window to inspect the sheet. The narrow locator compresses its length.">拖动橙框查看局部。索引压缩了长边，上方详图保持原比例。</div></div>
+  <div class="sourceLine" id="paperCredit"></div>
+ </div>
+ <p class="zh">这里按长方体的三条边长计数。把 <span class="m">1 × 2 × 3</span> 转个方向得到 <span class="m">3 × 1 × 2</span>，仍是同一种盒子。纸样可以旋转或翻面，纸内相邻方格的共边一律保留。</p>
+ <p class="en">We count side lengths up to permutation. A <span class="m">3 × 1 × 2</span> box is the same as a <span class="m">1 × 2 × 3</span> box. You may turn the net over, but no shared edge may be cut.</p>
+</section>
+
+<section id="six">
+ <small data-en="04　/　A six-box construction">04　/　六重构造</small>
+ <h2 data-en="Six boxes from one net">一张纸，六个长方体</h2>
+ <p class="zh">下面六只盒子都能从同一张 <span class="m">5,668</span> 格的纸折出。按同一比例摆在一起，最长的一只长 <span class="m">404</span> 格，最短的一只只有 <span class="m">62</span> 格。</p>
+ <p class="en">Each of these boxes uses the same sheet of <span class="m">5,668</span> squares. They are drawn at one scale, from a long thin strip to an almost square slab.</p>
+ <figure class="lineup"><div id="lineup"></div><figcaption data-en="Drag a box to rotate it. Select it to see the folding in the atlas.">拖动盒子转动视角，点按它在图鉴中查看折叠过程。</figcaption></figure>
+ <p class="zh">这六组尺寸从哪里来？设盒子厚度为 <span class="m">1</span>。把表面积公式两边各除以 <span class="m">2</span>，再加上 <span class="m">1</span>，就得到一个关于整数的等式。</p>
+ <p class="en">Where do the six triples come from? Fix one side at <span class="m">1</span>. Halve the surface area and add <span class="m">1</span>. The result factors into two integers.</p>
+ <div class="formula"><math aria-label="(q+1)(r+1) = 5668/2 + 1 = 2835"><mrow><mo>(</mo><mi mathvariant="normal">q</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi mathvariant="normal">r</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><mfrac><mn>5668</mn><mn>2</mn></mfrac><mo>+</mo><mn>1</mn><mo>=</mo><mn>2835</mn></mrow></math></div>
+ <p class="zh">例如 <span class="m">7 × 405 = 45 × 63 = 2835</span>。把两边的因数分别减去 <span class="m">1</span>，就有了第一只和最后一只盒子的边长。</p>
+ <p class="en">For example, <span class="m">7 × 405 = 45 × 63 = 2835</span>. Subtract one from each factor to get the other sides of the first and last boxes.</p>
+ <p class="zh">等表面积只能给出候选尺寸。还要核对折起后每个表面格恰好被覆盖一次，并验证纸张在转动过程中不会相互穿过。<span class="m">5,668</span> 格给出了一个可行构造，最小面积仍然未知。</p>
+ <p class="en">Equal areas give candidate dimensions. We still have to check that each surface square is covered exactly once and verify the motion separately. This net gives an upper bound of <span class="m">5,668</span> squares. The minimum remains open.</p>
+ <p class="zh">英文论文 <a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets/blob/main/proofs/Six-Seams-5668.pdf" lang="en"><em>A common net for six cuboids</em></a> 给出完整纸样编码，并证明保留指定边界与接缝时的面积下界。</p>
+ <p class="en">The paper <a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets/blob/main/proofs/Six-Seams-5668.pdf"><em>A common net for six cuboids</em></a> gives the row intervals and proves an area bound under prescribed boundary and seam conditions.</p>
+</section>
+
+<section id="print">
+ <small data-en="05　/　Print and verify">05　/　图纸与核验</small>
+ <h2 data-en="Try it on paper">把纸样打印出来</h2>
+ <p class="zh">从 <span class="m">22</span> 格纸样开始。按实际大小打印，沿深色外轮廓剪下，保留所有内部共边。沿蓝色折痕向同一侧折起 <span class="m">90°</span>，其余格线保持平展。图鉴里的纸样按版面缩放，适合放大对照。</p>
+ <p class="en">Start with the <span class="m">22</span>-square sheet. Print at actual size. Cut around the dark outline and keep every shared edge intact. Fold each blue crease <span class="m">90°</span> in the same direction and leave the other grid lines flat. The atlas diagrams are scaled to fit the page.</p>
+ <div id="downloads"></div>
+ <details class="refs" id="sources">
+ <summary data-en="Sources and verification">纸样来源与核验说明</summary>
+ <div class="zh">
+  <p>开场纸样来自 <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings/blob/4b30806f15b435e6a439c7508d9f7f4e5bc44728/README.md#basic-usage">Qian 等人的示例</a>。这一对长方体已有 <a href="https://arxiv.org/pdf/2506.01079#page=13">2,263 张简单纸样</a>。这里按已知构造族挑选代表，旋转、镜像、等比放大或只换同一公式的参数均不另计。六重单列历次构造。</p>
+  <p>30 格和 40 格的纸样用 <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings">Qian 等人的程序</a>求得，54 格用<a href="https://arxiv.org/abs/2608.19910">四格叠排法</a>构造。58 格和 78 格分别取自 <a href="https://www.jaist.ac.jp/~uehara/etc/origami/nets/cccg08-long.pdf#page=6">Mitani 与 Uehara 的拉伸族和螺旋族</a>。</p>
+  <p>三重纸样来自 <a href="https://arxiv.org/pdf/2608.19910#page=2">Demaine 等的图 3</a> 和 <a href="https://2012.cccg.ca/papers/paper3.pdf">Shirakawa 与 Uehara 的图 2、图 8</a>。四重与五重分别选取<a href="https://arxiv.org/abs/2611.04246">原始构造与缩小后的构造</a>。同为 532 格的两张纸有不同轮廓和不同编号。</p>
+  <p>四重 532 格与五重 2,128 格的原始坐标来自 Reed Silverstein 和 Conner Silverstein 的<a href="https://github.com/Sprite143/four-box-net-532">四重</a>和<a href="https://github.com/Sprite143/five-box-net-2128">五重</a>资料，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。本站重新计算折痕、安排折叠顺序并绘制动画。</p>
+  <p>图鉴数据和独立验证器保存在同一目录时，运行 <code>python3 verify_atlas.py --motion</code> 可以核对每个表面格、折痕位置、折轴次序和转动扫过的区域。按纸厚为零、允许合拢时边界接触计算。5,668 格的独立验证器核对六种静态覆盖和论文中的接缝，不检验转动过程。重数表示已验证的折法数，未主张面积最小。</p>
+ </div>
+ <div class="en">
+  <p>The first net follows <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings/blob/4b30806f15b435e6a439c7508d9f7f4e5bc44728/README.md#basic-usage">Qian et al.</a> This pair of boxes has <a href="https://arxiv.org/pdf/2506.01079#page=13">2,263 simple nets</a>. We select representatives of known constructions and omit rotations, reflections, rescalings and parameter changes within a family. The six-box archive keeps the historical examples.</p>
+  <p>We computed the 30- and 40-square nets with <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings">the SAT encoding of Qian et al.</a> and used <a href="https://arxiv.org/abs/2608.19910">four-square layers</a> for the 54-square net. The 58- and 78-square examples use <a href="https://www.jaist.ac.jp/~uehara/etc/origami/nets/cccg08-long.pdf#page=6">the stretch and spiral families of Mitani and Uehara</a>.</p>
+  <p>The three-box nets follow <a href="https://arxiv.org/pdf/2608.19910#page=2">Figure 3 of Demaine et al.</a> and <a href="https://2012.cccg.ca/papers/paper3.pdf">Figures 2 and 8 of Shirakawa and Uehara</a>. The <a href="https://arxiv.org/abs/2611.04246">four- and five-box nets</a> include the original constructions and the smaller examples. The two 532-square nets have distinct outlines and IDs.</p>
+  <p>Reed Silverstein and Conner Silverstein provided the original coordinates for the <a href="https://github.com/Sprite143/four-box-net-532">532-square four-box</a> and <a href="https://github.com/Sprite143/five-box-net-2128">2,128-square five-box</a> nets under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We recomputed the creases and folding orders and rendered the animations.</p>
+  <p>Save the atlas data and checker together. Run <code>python3 verify_atlas.py --motion</code> to check the surface tilings, crease locations, hinge orders and swept sectors. Paper has zero thickness. Boundaries may touch at the endpoints. The standalone checker for the 5,668-square net verifies the static coverings and the marked seams. Counts indicate verified targets. Minimality remains open.</p>
+ </div></details>
+</section>
+</main>
+<footer><a href="#top" data-en="Back to top ↑">回到页首 ↑</a><span>Common Cuboid Nets　·　Jianhua Lin　·　<a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets">GitHub</a></span><button id="fontInfo" data-en="Typography">字体与排版</button></footer>
+<dialog id="colophon"><form method="dialog"><button aria-label="关闭" class="closeDia">×</button></form><h3 data-en="Typography">字体与排版</h3><p>TeX Gyre Pagella　·　<span class="m">Euler Math</span></p><p data-en="LXGW ZhiSong MN, Source Han Serif CN and Source Han Sans CN.">霞鹜致宋 MN、思源宋体 CN 与思源黑体 CN。</p><details><summary data-en="Font notices">字体许可</summary><pre id="notices"></pre></details></dialog>
+<script src="assets/geometry.js"></script>
+<script src="assets/render.js"></script>
+<script src="assets/resources.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
