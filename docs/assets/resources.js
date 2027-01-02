@@ -2,16 +2,20 @@
 const project = 'Hayashi-NakaHana/Common-Cuboid-Nets';
 const repository = 'https://github.com/' + project;
 const rawFiles = 'https://raw.githubusercontent.com/' + project + '/main/';
-const atlasPath = 'data/atlas.json';
+const atlasPath = 'data/atlas.json?v=5038';
 const resources = [
   ['print/Common-Cuboid-Nets-22.pdf','22 格纸样与折痕','Print the 22-square net','A4 / PDF'],
   ['print/Common-Cuboid-Nets-Atlas.pdf','二至五重折痕图鉴','Crease atlas for two to five cuboids','A4 / PDF'],
+  ['print/Six-Net-5038-A.pdf','5,038 格 · 纸样 A 完整展开图','5,038 squares · Net A','A3 / PDF'],
+  ['print/Six-Creases-5038-A.pdf','5,038 格 · 纸样 A 的六种折痕图','5,038 squares · Six crease patterns for A','A3 / PDF'],
+  ['print/Six-Net-5038-B.pdf','5,038 格 · 纸样 B 完整展开图','5,038 squares · Net B','A3 / PDF'],
+  ['print/Six-Creases-5038-B.pdf','5,038 格 · 纸样 B 的六种折痕图','5,038 squares · Six crease patterns for B','A3 / PDF'],
   ['print/Six-Net-5668.pdf','5,668 格完整展开图','The complete 5,668-square net','A3 / PDF'],
   ['print/Six-Creases-5668.pdf','5,668 格的六种折痕图','Six crease patterns for 5,668 squares','A3 / PDF'],
-  ['proofs/Six-Seams-5668.pdf','英文论文 · 六重构造与指定接缝下的面积下界','A common net for six cuboids','6 pp. / PDF'],
-  [atlasPath,'25 张纸样、折痕及折叠次序','All 25 nets, creases and folding orders','JSON'],
+  ['proofs/Six-Seams-5668.pdf','英文论文 · 5,668 格构造与指定接缝下的面积下界','A common net for six cuboids · 5,668 squares','6 pp. / PDF'],
+  [atlasPath,'27 张纸样、折痕及 123 种折法','27 nets, crease patterns and 123 folding orders','JSON'],
   ['verify/verify_atlas.py','核验图鉴与折叠过程','Check the atlas and folding paths','Python 3'],
-  ['verify/verify_5668.py','独立核验六重构造及五对接缝','Check the six coverings and five seam pairs','Python 3'],
+  ['verify/verify_5668.py','独立核验 5,668 格构造及五对接缝','Check the 5,668-square net and five seam pairs','Python 3'],
   ['verify/test_atlas.py','验证器测试','Run the verifier tests','Python 3'],
   ['print/Six-Net-7918.pdf','历史纸样 · 7,918 格完整展开图','Earlier net of 7,918 squares','A3 / PDF'],
   ['print/Six-Creases-7918.pdf','历史纸样 · 7,918 格的六种折痕图','Six crease patterns for 7,918 squares','A3 / PDF'],
@@ -19,7 +23,7 @@ const resources = [
   ['print/Six-Creases-19438.pdf','历史纸样 · 19,438 格的六种折痕图','Six crease patterns for 19,438 squares','A3 / PDF']
 ].map(([path,zh,en,type])=>{
   const remote=/^(proofs|verify)\//.test(path);
-  return {file:path.split('/').pop(),path,zh,en,type,remote,src:remote?rawFiles+path:path};
+  return {file:path.split('/').pop().split('?')[0],path,zh,en,type,remote,src:remote?rawFiles+path:path};
 });
 
 // Cross-origin links do not always honour the HTML download attribute.

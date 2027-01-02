@@ -125,6 +125,24 @@ svg text{font-family:var(--math)}
 .lineup button strong:last-child{text-align:right;color:var(--ink)}
 .lineup svg{width:100%;overflow:visible}
 .lineup figcaption{margin-top:12px}
+#sixChoice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#sixChoice button{display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-width:0;border:1px solid var(--rule);border-radius:8px;padding:12px;background:#fffdf7;color:var(--ink);font-size:14px}
+#sixChoice button:hover{border-color:var(--teal)}
+#sixChoice button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--teal);border-color:var(--teal);background:#edf4eb;color:var(--teal)}
+#sixChoice svg{width:100%;overflow:hidden}
+#sixChoice button>.m{font-size:21px}
+#sixChoice span .m{font-size:16px}
+#sixSummary{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px;margin:20px 0 14px;font:16px/1.6 var(--ui)}
+#sixSummary span{white-space:nowrap}
+@media(max-width:600px){
+ #sixChoice{grid-template-columns:1fr;gap:8px}
+ #sixChoice button{display:grid;grid-template-columns:83px minmax(0,1fr) 82px;gap:6px;padding:6px 9px;font-size:12px}
+ #sixChoice button>.m{font-size:16px;white-space:nowrap}
+ #sixChoice span{text-align:right}
+ #sixChoice span .m{font-size:15px}
+ #sixChoice svg{max-height:68px}
+ #sixSummary{font-size:14px}
+}
 #downloads a{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);text-decoration:none;font:18px/1.4 var(--book)}
 #downloads a:hover{text-decoration:underline}
 #downloads span:last-child{font:14px/1.4 var(--ui);color:var(--mute);white-space:nowrap}

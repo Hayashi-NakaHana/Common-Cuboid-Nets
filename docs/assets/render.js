@@ -269,6 +269,27 @@ function windowOf(a,start,end,fn){
  while(l<r){const m=(l+r)>>1;if(a[m].x<start)l=m+1;else r=m}
  for(;l<a.length&&a[l].x<=end;l++)fn(a[l]);
 }
+// Compare the left ends in the same units as the full-size crease strip.
+function tip(net){
+ const A=sheetView(net),span=32;
+ let lo=Infinity,hi=-Infinity,rim='',grid='',fill='';
+ windowOf(A.sorted,A.l,A.l+span+1,p=>{
+  lo=Math.min(lo,p.y);hi=Math.max(hi,p.y);
+  for(const [a,b] of CORNERS){
+   const u=a-.5,v=b-.5;
+   fill+=(!a&&!b?'M':'L')+vec(p.x+A.c*u-A.s*v,p.y+A.s*u+A.c*v);
+  }
+  fill+='Z';
+ });
+ windowOf(A.edges,A.l,A.l+span+1,e=>{
+  const line='M'+vec(e.x,e.y)+'L'+vec(e.u,e.v);
+  if(e.outer)rim+=line;else grid+=line;
+ });
+ const box=[A.l-1,(lo+hi-12)/2,span,12].join(' ');
+ return '<svg viewBox="'+box+'" aria-hidden="true"><path fill="#dfefe6" d="'+fill+'"/>'+
+  '<path stroke="#80ab9f" stroke-width=".065" d="'+grid+'"/>'+
+  '<path stroke="#153f3c" stroke-width=".16" d="'+rim+'"/></svg>';
+}
 function strip(el,net,k,mark,showCreases,region){
  const A=sheetView(net),{w,h,ctx}=canvas(el);
  const z=Math.min(37,(h-15)/A.h,(w-20)/Math.min(A.w,24));
@@ -317,5 +338,5 @@ function overview(el,view,mark){
  ctx.lineWidth=1.6;ctx.strokeStyle='#bd5018';ctx.strokeRect(x-width/2,3,width,h-6);
  ctx.beginPath();ctx.arc(7+(A.points[mark].x-A.l)*z,7+(A.points[mark].y-A.t)*z2,2.8,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();
 }
-return {sheet,box,mark,scene,prism,sheetView,strip,overview,dims,vec,tint};
+return {sheet,box,mark,scene,prism,sheetView,strip,overview,dims,vec,tint,tip};
 })();

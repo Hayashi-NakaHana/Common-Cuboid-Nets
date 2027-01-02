@@ -16,7 +16,9 @@ const label=(el,s)=>{el.setAttribute('aria-label',s);el.title=s};
 const home=G.load(atlasData.find(d=>d.n===22));
 const blankAngles=n=>Array.from({length:n},()=>[0,0]);
 const openingText=[$('followZh').innerHTML,$('followEn').innerHTML];
-const intro=$('heroArt'),pairs=$('compareNets'),marks=new Map([[home.data.id,5]]);
+// Around square 3,580, all six crease patterns are visible on either 5,038-square net.
+const intro=$('heroArt'),pairs=$('compareNets');
+const marks=new Map([[home.data.id,5],['N5038-0001',3579],['N5038-0002',3579]]);
 let showCreases=true,changes=false;
 const markOf=net=>marks.get(net.data.id)??Math.floor(net.cells.length/2);
 function choose(net,i,center=true){
@@ -336,12 +338,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const a
 // The atlas is keyed by ID. Area alone does not identify a net (e.g. 532).
 const remembered=new Map(),levels=[2,3,4,5,6],levelsZh=['两重','三重','四重','五重','六重'];
 const positions=new Map();
+const variants={'N5038-0001':'A','N5038-0002':'B'};
+const sheetName=d=>num(d.n)+(variants[d.id]?' · '+variants[d.id]:'');
+function printLinks(d){
+ const code=d.n+(variants[d.id]?'-'+variants[d.id]:'');
+ const file=kind=>'print/Six-'+kind+'-'+code+'.pdf';
+ if(!resources.some(r=>r.path===file('Net')))return '';
+ return '<a href="'+file('Net')+'">'+t('完整纸样','Net PDF')+'</a> · '+
+        '<a href="'+file('Creases')+'">'+t('六种折痕图','Creases PDF')+'</a>';
+}
+function shareSelection(anchor='atlas'){
+ const u=new URL(location.href);
+ u.searchParams.set('net',book.net.data.id);
+ u.searchParams.set('box',book.net.data.boxes[book.index].join('x'));
+ u.hash=anchor;
+ history.replaceState(null,'',u);
+}
 let region=.5,view;
-function chooseNet(d,k=0){
+function chooseNet(d,k=0,closed=false){
  if(book.net)positions.set(book.net.data.id,region);
  const net=d===home.data?home:d===book.net?.data?book.net:G.load(d);
  remembered.set(d.boxes.length,d);
- book.set(net,'one',k);
+ book.set(net,'one',k,closed);
  region=positions.get(d.id)??.5;
  if(!positions.has(d.id)){
   const A=R.sheetView(net),p=A.points[markOf(net)];
@@ -349,18 +367,26 @@ function chooseNet(d,k=0){
  }
  atlasControls();book.draw();drawStrip();
  if(!positions.has(d.id)){centerStrip(markOf(net));drawStrip()}
+ if(featured.includes(d)&&six!==d){six=d;lineup()}
+}
+function switchNet(d,anchor){
+ const current=book.net.data.boxes[book.index].join('x');
+ const k=d.boxes.findIndex(v=>v.join('x')===current);
+ chooseNet(d,Math.max(k,0),k>=0&&book.frame.q===1&&book.frame.compare===0);
+ shareSelection(anchor);
 }
 function atlasControls(){
  const d=book.net.data,K=d.boxes.length;
  const row=atlasData.filter(v=>v.boxes.length===K);
  $('level').innerHTML=levels.map((n,i)=>'<button type="button" data-level="'+n+'" aria-pressed="'+(n===K)+'">'+t(levelsZh[i],n+' boxes')+'</button>').join('');
- $('sheet').innerHTML=row.map(v=>'<option value="'+v.id+'" '+(v===d?'selected':'')+'>'+num(v.n)+'</option>').join('');
+ $('sheet').innerHTML=row.map(v=>'<option value="'+v.id+'" '+(v===d?'selected':'')+'>'+sheetName(v)+'</option>').join('');
  $('sheetIndex').innerHTML=math(row.indexOf(d)+1+' / '+row.length)+'　'+t(d.zh,d.en);
  label($('paperBack'),t('上一张纸样','Previous net'));label($('paperNext'),t('下一张纸样','Next net'));
  $('sizes').style.setProperty('--n',K<4?K:K===4?2:3);
  $('sizes').innerHTML=d.boxes.map((v,i)=>'<button type="button" data-box="'+i+'">'+dims(v)+'</button>').join('');
  const credit=d.url?'<a href="'+d.url+'">'+d.author+'</a>':t('林建华','Jianhua Lin');
- $('paperCredit').innerHTML='<span>'+t(d.zh,d.en)+'　'+d.id+'</span><span>'+credit+'</span>';
+ const prints=printLinks(d);
+ $('paperCredit').innerHTML='<span>'+t(d.zh,d.en)+'　'+d.id+'</span>'+(prints?'<span>'+prints+'</span>':'')+'<span>'+credit+'</span>';
  updateSize();
 }
 function updateSize(){
@@ -371,9 +397,9 @@ function updateSize(){
 $('level').onclick=e=>{
  const b=e.target.closest('[data-level]');if(!b)return;
  const k=+b.dataset.level;
- chooseNet(remembered.get(k)||atlasData.find(d=>d.boxes.length===k));
+ switchNet(remembered.get(k)||atlasData.find(d=>d.boxes.length===k));
 };
-$('sheet').onchange=e=>chooseNet(atlasData.find(d=>d.id===e.target.value));
+$('sheet').onchange=e=>switchNet(atlasData.find(d=>d.id===e.target.value));
 function adjacent(direction){
  const el=$('sheet');el.selectedIndex=(el.selectedIndex+direction+el.length)%el.length;
  el.dispatchEvent(new Event('change'));
@@ -384,7 +410,7 @@ $('sizes').onclick=e=>{
  const b=e.target.closest('[data-box]');if(!b)return;
  const k=+b.dataset.box;
  book.set(book.net,'one',k,book.frame.q===1);
- updateSize();book.draw();drawStrip();
+ updateSize();book.draw();drawStrip();shareSelection();
 };
 $('atlasJump').onclick=e=>{
  const b=e.target.closest('[data-view]');if(!b)return;
@@ -434,7 +460,21 @@ function moveStrip(e){
 $('overview').onpointerdown=e=>{$('overview').setPointerCapture(e.pointerId);moveStrip(e)};
 $('overview').onpointermove=e=>{if($('overview').hasPointerCapture(e.pointerId))moveStrip(e)};
 // Six miniature orthographic views share a common linear scale at rest.
-const six=atlasData.find(d=>d.n===5668),lineAngles=blankAngles(6);
+const featured=[...Object.keys(variants),'N5668-0001'].map(id=>atlasData.find(d=>d.id===id));
+let six=featured[0];
+const lineAngles=blankAngles(6);
+const previews=featured.map(d=>{
+ const net=G.load(d);
+ return {svg:R.tip(net),rim:net.edges.filter(e=>e.j<0).length};
+});
+$('sixChoice').innerHTML=featured.map((d,i)=>
+ '<button type="button" data-id="'+d.id+'" aria-controls="lineup sixSummary">'+
+ math(sheetName(d))+previews[i].svg+'<span></span></button>').join('');
+$('sixChoice').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=featured.find(v=>v.id===b.dataset.id);
+ if(d!==book.net.data)switchNet(d,'six');
+};
 function drawLine(i){
  const [h,w,l]=six.boxes[i],el=$('lineup').children[i].querySelector('svg');
  const M=G.product(G.dragView(...lineAngles[i]),G.camera(-.032,-.88));
@@ -442,12 +482,31 @@ function drawLine(i){
  const pts=data.flatMap(d=>d.vertices),x=Math.min(...pts.map(v=>v[0])),y=Math.min(...pts.map(v=>v[1]));
  const height=Math.max(...pts.map(v=>v[1]))-y;
  const H=Math.max(25,Math.min(height+7,103));
- el.setAttribute('viewBox','-1 0 414 '+H);
+ el.setAttribute('viewBox','-1 0 '+(six.boxes[0][2]+10)+' '+H);
  const scale=Math.min(1,(H-4)/height);
  const xy=p=>R.vec((p[0]-x)*scale,(p[1]-y-height/2)*scale+H/2);
  el.innerHTML=data.map(v=>'<polygon points="'+v.vertices.map(xy).join(' ')+'" stroke="'+(v.front?'#165d56':'#65a194')+'" stroke-width=".84" stroke-linejoin="round" fill="'+(v.front?'#6eb39e':'#b7dace')+'" opacity="'+(v.front?.69:.34)+'"/>').join('');
 }
 function lineup(){
+ featured.forEach((d,i)=>{
+  const b=$('sixChoice').children[i];
+  flag(b,d===six);
+  b.lastElementChild.innerHTML=t('周长 ','Perimeter ')+math(num(previews[i].rim));
+ });
+ const product=six.n/2+1;
+ $('sixArea').textContent=six.n;
+ $('sixProduct').textContent=product;
+ $('factorization').setAttribute('aria-label','(q+1)(r+1) = '+six.n+'/2 + 1 = '+product);
+ const pair=([,q,r])=>(q+1)+' × '+(r+1);
+ for(const el of $$('[data-factors]'))el.textContent=[pair(six.boxes[0]),pair(six.boxes.at(-1)),product].join(' = ');
+ $('sixSummary').innerHTML='<a id="openSix" href="?lang='+t('zh','en')+'&amp;net='+six.id+'#atlas">'+
+   t('在图鉴中看 ','Explore ')+math(sheetName(six))+t(' 的六种折法',' in the atlas')+' ↑</a><span>'+printLinks(six)+'</span>';
+ $('openSix').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(book.net.data!==six)switchNet(six);else shareSelection();
+  $('sheet').focus({preventScroll:true});$('atlas').scrollIntoView({block:'start'});
+ };
  $('lineup').innerHTML=six.boxes.map((d,i)=>'<button type="button" data-box="'+i+'"><strong>'+dims(d)+'</strong><svg aria-hidden="true"></svg><strong>V = '+num(vol(d))+'</strong></button>').join('');
  six.boxes.forEach((d,i)=>{
   const b=$('lineup').children[i];drawLine(i);
@@ -457,7 +516,7 @@ function lineup(){
   },()=>{});
   b.onclick=e=>{
    if(dragged&&e.detail){dragged=false;return}
-   chooseNet(six,i);$('sizes').children[i].focus({preventScroll:true});$('sizes').scrollIntoView({block:'start'});
+   chooseNet(six,i);shareSelection();$('sizes').children[i].focus({preventScroll:true});$('sizes').scrollIntoView({block:'start'});
   };
  });
 }

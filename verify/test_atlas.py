@@ -44,6 +44,24 @@ class Examples(unittest.TestCase):
         A,B=(checker.unfold(P,L,r)[1] for L,r in zip(d["boxes"],d["roots"]))
         self.assertEqual([len(A),len(B),len(A&B),len(A-B),len(B-A)],[13,12,10,3,2])
 
+    def test_5038_pair(self):
+        targets=[[1,7,314],[1,20,119],[1,23,104],[1,34,71],[1,39,62],[1,44,55]]
+        outlines=[]
+        for name,perimeter,creases,turns in [
+            ("N5038-0001",4148,[801,468,344,325,277,309],663),
+            ("N5038-0002",4136,[878,477,364,338,297,320],711),
+        ]:
+            d=next(r for r in all_nets if r["id"]==name)
+            self.assertEqual(d["n"],5038)
+            self.assertEqual(d["boxes"],targets)
+            self.assertEqual(d["counts"],creases)
+            self.assertEqual(checker.verify(d,True),(6,turns))
+            cells=set(checker.read(d))
+            rim=sum((x+dx,y+dy) not in cells for x,y in cells for dx,dy in checker.D)
+            self.assertEqual(rim,perimeter)
+            outlines.append(canonical(cells))
+        self.assertNotEqual(*outlines)
+
     def test_catalogue(self):
         self.assertEqual(len(all_nets),len({d["id"] for d in all_nets}))
         self.assertEqual(len(selection),len({canonical(checker.read(d)) for d in selection}))
