@@ -1,6 +1,6 @@
 # 长方体公共展开图
 
-[English](README.md) · [交互图鉴](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh) · [5,038 格六重纸样](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh#six) · [打印图纸](docs/print/) · [5,668 格英文论文](proofs/Six-Seams-5668.pdf) · [独立验证](#独立验证)
+[English](README.md) · [交互图鉴](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh) · [5,032 格六重纸样](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh#six) · [打印图纸](docs/print/) · [5,668 格英文论文](proofs/Six-Seams-5668.pdf) · [独立验证](#独立验证)
 
 **同一张由 22 个方格拼成的展开图，能折成几种不同的长方体？**
 
@@ -14,7 +14,7 @@
 
 ## 纸样图鉴
 
-现收录 **27 张纸样、123 种经过核验的折法**。纸样由单位方格沿边连成，没有孔洞，内部共边全部保留。折叠后，纸张恰好覆盖长方体的每一个表面格一次。三条边长均为正整数，调换长、宽、高的次序仍算同一个长方体。
+现收录 **33 张纸样、159 种经过核验的折法**。纸样由单位方格沿边连成，没有孔洞，内部共边全部保留。折叠后，纸张恰好覆盖长方体的每一个表面格一次。三条边长均为正整数，调换长、宽、高的次序仍算同一个长方体。
 
 | 重数 | 纸样数 | 折法数 | 纸样面积 |
 | --- | ---: | ---: | --- |
@@ -22,11 +22,37 @@
 | [三重](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N106-0001#atlas) | 3 | 9 | 106、532、1792 |
 | [四重](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N178-0001#atlas) | 2 | 8 | 178、532 |
 | [五重](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N358-0001#atlas) | 2 | 10 | 358、2128 |
-| [六重](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5038-0001#atlas) | 14 | 84 | 5038（A、B）、5668 及另外 11 张历史纸样，最大为 19438 |
+| [六重](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006#atlas) | 20 | 120 | 5032（A 至 F）、5038（A、B）、5668 及另外 11 张历史纸样，最大为 19438 |
 
 二至五重按已知构造族选取代表。面积同为 532 格的[三重纸样](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N532-0001#atlas)和[四重纸样](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N532-0002#atlas)有不同的轮廓。六重部分保留了构造过程中的历史记录。表中重数按已经验证并收录的折法计数。
 
 [二至五重折痕图鉴](docs/print/Common-Cuboid-Nets-Atlas.pdf) · [纸样与动作数据](docs/data/atlas.json) · [来源与署名](CREDITS.md)
+
+## 六张 5,032 格纸样，同一组六个长方体
+
+[从纸样 F 开始](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006#atlas)，或[比较六张纸样](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh#six)。每张纸样都能折成下表中的六个长方体。六张纸样的周长互不相同，因此任意两张都不全等。每份图纸共七页，首页是完整纸样，后六页按尺寸表的顺序标出折痕。
+
+| 纸样与动画 | 周长 | 六种折法的总转动次数 | A3 图纸 |
+| --- | ---: | ---: | --- |
+| [纸样 A](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001#atlas) | 4,300 | 695 | [七页 PDF](docs/print/Six-5032-A.pdf) |
+| [纸样 B](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002#atlas) | 4,312 | 712 | [七页 PDF](docs/print/Six-5032-B.pdf) |
+| [纸样 C](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003#atlas) | 4,444 | 699 | [七页 PDF](docs/print/Six-5032-C.pdf) |
+| [纸样 D](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004#atlas) | 4,348 | 689 | [七页 PDF](docs/print/Six-5032-D.pdf) |
+| [纸样 E](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005#atlas) | 4,162 | 691 | [七页 PDF](docs/print/Six-5032-E.pdf) |
+| [纸样 F](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006#atlas) | 4,254 | 700 | [七页 PDF](docs/print/Six-5032-F.pdf) |
+
+下表的数字是各折法沿格线折起的单位边数。点数字打开对应动画。一次转动可以同时折起多条共线的单位边。
+
+| 尺寸 | 体积 | A | B | C | D | E | F |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 × 6 × 313 | 3,756 | [907](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x6x313#atlas) | [907](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x6x313#atlas) | [826](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x6x313#atlas) | [902](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x6x313#atlas) | [947](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x6x313#atlas) | [906](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x6x313#atlas) |
+| 2 × 19 × 118 | 4,484 | [465](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x19x118#atlas) | [458](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x19x118#atlas) | [456](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x19x118#atlas) | [466](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x19x118#atlas) | [482](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x19x118#atlas) | [455](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x19x118#atlas) |
+| 2 × 22 × 103 | 4,532 | [372](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x22x103#atlas) | [362](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x22x103#atlas) | [340](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x22x103#atlas) | [361](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x22x103#atlas) | [373](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x22x103#atlas) | [359](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x22x103#atlas) |
+| 2 × 33 × 70 | 4,620 | [335](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x33x70#atlas) | [329](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x33x70#atlas) | [317](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x33x70#atlas) | [319](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x33x70#atlas) | [331](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x33x70#atlas) | [326](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x33x70#atlas) |
+| 2 × 38 × 61 | 4,636 | [302](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x38x61#atlas) | [306](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x38x61#atlas) | [277](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x38x61#atlas) | [296](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x38x61#atlas) | [314](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x38x61#atlas) | [305](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x38x61#atlas) |
+| 2 × 43 × 54 | 4,644 | [310](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0001&box=2x43x54#atlas) | [309](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0002&box=2x43x54#atlas) | [293](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0003&box=2x43x54#atlas) | [307](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0004&box=2x43x54#atlas) | [320](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0005&box=2x43x54#atlas) | [302](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=zh&net=N5032-0006&box=2x43x54#atlas) |
+
+六张纸样共核验了 **36 种折法、4,186 次直角转动**。六组尺寸与 [Galen Pickard 的 5,032 格示例](https://galenpickard.github.io/six-box-nets/)相同，纸样轮廓均与该示例不同。这里没有主张面积最小。详见[来源与署名](CREDITS.md)。
 
 ## 两张 5,038 格的纸样，同样的六个长方体
 
@@ -62,6 +88,8 @@
 
 ## 六重展开图与折痕图
 
+5,032 格纸样和折痕图按纸样合订，每份七页。 [A](docs/print/Six-5032-A.pdf) · [B](docs/print/Six-5032-B.pdf) · [C](docs/print/Six-5032-C.pdf) · [D](docs/print/Six-5032-D.pdf) · [E](docs/print/Six-5032-E.pdf) · [F](docs/print/Six-5032-F.pdf)
+
 | 纸样 | 完整展开图 | 六种折痕图 |
 | ---: | --- | --- |
 | 5,038 · A | [一页](docs/print/Six-Net-5038-A.pdf) | [六页](docs/print/Six-Creases-5038-A.pdf) |
@@ -70,7 +98,7 @@
 | 7,918 | [一页](docs/print/Six-Net-7918.pdf) | [六页](docs/print/Six-Creases-7918.pdf) |
 | 19,438 | [一页](docs/print/Six-Net-19438.pdf) | [六页](docs/print/Six-Creases-19438.pdf) |
 
-A3 图纸将长纸样分段排版。5,038 格图纸上相邻两行的浅绿色底纹表示同一段纸，拼接时只计一次。
+A3 图纸将长纸样分段排版。5,032 和 5,038 格图纸上相邻两行的浅绿色底纹表示同一段纸，拼接时只计一次。
 
 ## 独立验证
 
@@ -84,7 +112,7 @@ python3 verify/test_atlas.py
 
 [5,668 格独立验证器](verify/verify_5668.py) 内含完整的纸样编码，可以单独运行。它从一个方格的四个顶点出发，沿共边确定其余方格的位置，核对六种表面覆盖和论文中标出的边界条件。
 
-[图鉴验证器](verify/verify_atlas.py) 从[纸样数据](docs/data/atlas.json)读取每个方格的位置，检查表面覆盖、折痕位置与转轴次序。加上 `--motion` 还会核对 19,057 次转动扫过的区域。模型假设纸张厚度为零，允许一次转动的起点和终点发生边界接触。单独核验纸样 A 可运行 `python3 verify/verify_atlas.py --id N5038-0001 --motion`，核验 B 时将编号换成 `N5038-0002`。
+[图鉴验证器](verify/verify_atlas.py) 从[纸样数据](docs/data/atlas.json)读取每个方格的位置，检查表面覆盖、折痕位置与转轴次序。加上 `--motion` 还会核对 23,243 次转动扫过的区域。模型假设纸张厚度为零，允许一次转动的起点和终点发生边界接触。运行 `python3 verify/verify_atlas.py --area 5032 --motion` 可以一次核验六张 5,032 格纸样。单独核验 5,038 格纸样 A 可运行 `python3 verify/verify_atlas.py --id N5038-0001 --motion`，核验 B 时将编号换成 `N5038-0002`。
 
 在本地浏览时，运行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`，然后打开[本地网页](http://127.0.0.1:8000/?lang=zh)。动画从本地读取纸样，论文和验证器的在线下载链接指向本仓库。
 

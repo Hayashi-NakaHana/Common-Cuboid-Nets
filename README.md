@@ -1,6 +1,6 @@
 # Common Cuboid Nets
 
-[简体中文](readme_zh.md) · [Interactive atlas](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en) · [Six boxes from 5,038 squares](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en#six) · [Printable nets](docs/print/) · [5,668-square paper](proofs/Six-Seams-5668.pdf) · [Verification](#verification)
+[简体中文](readme_zh.md) · [Interactive atlas](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en) · [Six nets of 5,032 squares](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en#six) · [Printable nets](docs/print/) · [5,668-square paper](proofs/Six-Seams-5668.pdf) · [Verification](#verification)
 
 **How many different cuboids can you fold from the same sheet of squares?**
 
@@ -12,7 +12,7 @@ The sheet below folds into a 1 × 1 × 5 cuboid or a 1 × 2 × 3 cuboid. Both us
 
 ## The atlas
 
-The collection contains **27 nets and 123 verified foldings**. Each net is a disk made of edge-connected unit squares. All shared edges remain attached. Each folded sheet covers a cuboid of positive integer side lengths once, without gaps or overlaps. Permuting the side lengths gives the same cuboid.
+The collection contains **33 nets and 159 verified foldings**. Each net is a disk made of edge-connected unit squares. All shared edges remain attached. Each folded sheet covers a cuboid of positive integer side lengths once, without gaps or overlaps. Permuting the side lengths gives the same cuboid.
 
 | Cuboids per net | Nets | Foldings | Areas in unit squares |
 | ---: | ---: | ---: | --- |
@@ -20,11 +20,37 @@ The collection contains **27 nets and 123 verified foldings**. Each net is a dis
 | [3](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N106-0001#atlas) | 3 | 9 | 106, 532, 1792 |
 | [4](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N178-0001#atlas) | 2 | 8 | 178, 532 |
 | [5](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N358-0001#atlas) | 2 | 10 | 358, 2128 |
-| [6](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0001#atlas) | 14 | 84 | 5038 (A and B), 5668 and 11 earlier examples up to 19438 |
+| [6](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006#atlas) | 20 | 120 | 5032 (A to F), 5038 (A and B), 5668 and 11 earlier examples up to 19438 |
 
 For two through five cuboids we choose representatives of known constructions. Compare the [three-box](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N532-0001#atlas) and [four-box](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N532-0002#atlas) nets of area 532. Their outlines differ. The six-box collection also records earlier stages of the construction. Counts refer to the foldings supplied with each net.
 
 [Download the illustrated atlas for two to five cuboids](docs/print/Common-Cuboid-Nets-Atlas.pdf) · [Browse the data](docs/data/atlas.json) · [Sources and credits](CREDITS.md)
+
+## Six nets of 5,032 squares for the same six cuboids
+
+[Start with net F](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006#atlas) or [compare the six nets](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en#six). Each folds into every cuboid in the table below. The six perimeters are distinct, so no two nets are congruent. Each PDF opens with the entire net, followed by one crease pattern per cuboid in table order.
+
+| Net and animation | Perimeter | Quarter-turns across six paths | A3 diagrams |
+| --- | ---: | ---: | --- |
+| [Net A](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001#atlas) | 4,300 | 695 | [Seven pages](docs/print/Six-5032-A.pdf) |
+| [Net B](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002#atlas) | 4,312 | 712 | [Seven pages](docs/print/Six-5032-B.pdf) |
+| [Net C](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003#atlas) | 4,444 | 699 | [Seven pages](docs/print/Six-5032-C.pdf) |
+| [Net D](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004#atlas) | 4,348 | 689 | [Seven pages](docs/print/Six-5032-D.pdf) |
+| [Net E](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005#atlas) | 4,162 | 691 | [Seven pages](docs/print/Six-5032-E.pdf) |
+| [Net F](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006#atlas) | 4,254 | 700 | [Seven pages](docs/print/Six-5032-F.pdf) |
+
+The entries under A through F count folded unit edges. Select a number to open that folding. A single quarter-turn can fold several collinear edges at once.
+
+| Side lengths | Volume | A | B | C | D | E | F |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 × 6 × 313 | 3,756 | [907](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x6x313#atlas) | [907](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x6x313#atlas) | [826](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x6x313#atlas) | [902](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x6x313#atlas) | [947](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x6x313#atlas) | [906](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x6x313#atlas) |
+| 2 × 19 × 118 | 4,484 | [465](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x19x118#atlas) | [458](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x19x118#atlas) | [456](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x19x118#atlas) | [466](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x19x118#atlas) | [482](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x19x118#atlas) | [455](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x19x118#atlas) |
+| 2 × 22 × 103 | 4,532 | [372](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x22x103#atlas) | [362](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x22x103#atlas) | [340](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x22x103#atlas) | [361](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x22x103#atlas) | [373](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x22x103#atlas) | [359](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x22x103#atlas) |
+| 2 × 33 × 70 | 4,620 | [335](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x33x70#atlas) | [329](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x33x70#atlas) | [317](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x33x70#atlas) | [319](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x33x70#atlas) | [331](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x33x70#atlas) | [326](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x33x70#atlas) |
+| 2 × 38 × 61 | 4,636 | [302](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x38x61#atlas) | [306](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x38x61#atlas) | [277](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x38x61#atlas) | [296](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x38x61#atlas) | [314](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x38x61#atlas) | [305](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x38x61#atlas) |
+| 2 × 43 × 54 | 4,644 | [310](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0001&box=2x43x54#atlas) | [309](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0002&box=2x43x54#atlas) | [293](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0003&box=2x43x54#atlas) | [307](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0004&box=2x43x54#atlas) | [320](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0005&box=2x43x54#atlas) | [302](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x43x54#atlas) |
+
+We verified **36 foldings and 4,186 quarter-turns** for these six nets. They use the dimensions of [Galen Pickard’s 5,032-square example](https://galenpickard.github.io/six-box-nets/). All six outlines differ from his. We make no claim of minimality. See [sources and credits](CREDITS.md).
 
 ## Two nets of 5,038 squares for the same six cuboids
 
@@ -60,6 +86,8 @@ Jianhua Lin, [*A common net for six cuboids*](proofs/Six-Seams-5668.pdf). The pa
 
 ## Printable six-box nets
 
+The 5,032-square diagrams come in six seven-page PDFs. [A](docs/print/Six-5032-A.pdf) · [B](docs/print/Six-5032-B.pdf) · [C](docs/print/Six-5032-C.pdf) · [D](docs/print/Six-5032-D.pdf) · [E](docs/print/Six-5032-E.pdf) · [F](docs/print/Six-5032-F.pdf)
+
 | Net | Entire net | Six crease patterns |
 | ---: | --- | --- |
 | 5,038 · A | [One page](docs/print/Six-Net-5038-A.pdf) | [Six pages](docs/print/Six-Creases-5038-A.pdf) |
@@ -68,7 +96,7 @@ Jianhua Lin, [*A common net for six cuboids*](proofs/Six-Seams-5668.pdf). The pa
 | 7,918 | [One page](docs/print/Six-Net-7918.pdf) | [Six pages](docs/print/Six-Creases-7918.pdf) |
 | 19,438 | [One page](docs/print/Six-Net-19438.pdf) | [Six pages](docs/print/Six-Creases-19438.pdf) |
 
-The A3 diagrams divide each long net into strips for printing. On the 5,038-square sheets, shaded ends show the same stretch of paper twice. Count it once when joining the strips.
+The A3 diagrams divide each long net into strips for printing. On the 5,032- and 5,038-square sheets, shaded ends show the same stretch of paper twice. Count it once when joining the strips.
 
 ## Verification
 
@@ -82,7 +110,7 @@ python3 verify/test_atlas.py
 
 The [standalone verifier for 5,668 squares](verify/verify_5668.py) contains its own copy of the row encoding. It propagates ordered vertices, checks the six surface coverings and verifies the marked boundary data in the paper.
 
-The [atlas verifier](verify/verify_atlas.py) reads [the shared data](docs/data/atlas.json). It checks surface coverage, crease positions and hinge orders. With `--motion` it also checks the regions swept by 19,057 quarter-turns. The model uses paper of zero thickness and allows boundary contact at the endpoints of a turn. To inspect net A, run `python3 verify/verify_atlas.py --id N5038-0001 --motion`. For B, use `N5038-0002`.
+The [atlas verifier](verify/verify_atlas.py) reads [the shared data](docs/data/atlas.json). It checks surface coverage, crease positions and hinge orders. With `--motion` it also checks the regions swept by 23,243 quarter-turns. The model uses paper of zero thickness and allows boundary contact at the endpoints of a turn. To check all six nets of area 5,032, run `python3 verify/verify_atlas.py --area 5032 --motion`. To inspect 5,038-square net A, run `python3 verify/verify_atlas.py --id N5038-0001 --motion`. For B, use `N5038-0002`.
 
 To browse locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [the local site](http://127.0.0.1:8000/?lang=en). The animations use local files. The online links for the paper and checkers point to this repository.
 

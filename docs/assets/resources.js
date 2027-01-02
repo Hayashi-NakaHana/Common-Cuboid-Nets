@@ -2,10 +2,14 @@
 const project = 'Hayashi-NakaHana/Common-Cuboid-Nets';
 const repository = 'https://github.com/' + project;
 const rawFiles = 'https://raw.githubusercontent.com/' + project + '/main/';
-const atlasPath = 'data/atlas.json?v=5038';
+const atlasPath = 'data/atlas.json?v=5032-1';
+const net5032Path = letter => 'print/Six-5032-'+letter+'.pdf';
 const resources = [
   ['print/Common-Cuboid-Nets-22.pdf','22 格纸样与折痕','Print the 22-square net','A4 / PDF'],
   ['print/Common-Cuboid-Nets-Atlas.pdf','二至五重折痕图鉴','Crease atlas for two to five cuboids','A4 / PDF'],
+  ...Array.from('ABCDEF',letter=>[net5032Path(letter),
+    '5,032 格 · 纸样 '+letter+' 与六种折痕图',
+    '5,032 squares · Net '+letter+' and six crease patterns','A3 / 7 pp.']),
   ['print/Six-Net-5038-A.pdf','5,038 格 · 纸样 A 完整展开图','5,038 squares · Net A','A3 / PDF'],
   ['print/Six-Creases-5038-A.pdf','5,038 格 · 纸样 A 的六种折痕图','5,038 squares · Six crease patterns for A','A3 / PDF'],
   ['print/Six-Net-5038-B.pdf','5,038 格 · 纸样 B 完整展开图','5,038 squares · Net B','A3 / PDF'],
@@ -13,7 +17,7 @@ const resources = [
   ['print/Six-Net-5668.pdf','5,668 格完整展开图','The complete 5,668-square net','A3 / PDF'],
   ['print/Six-Creases-5668.pdf','5,668 格的六种折痕图','Six crease patterns for 5,668 squares','A3 / PDF'],
   ['proofs/Six-Seams-5668.pdf','英文论文 · 5,668 格构造与指定接缝下的面积下界','A common net for six cuboids · 5,668 squares','6 pp. / PDF'],
-  [atlasPath,'27 张纸样、折痕及 123 种折法','27 nets, crease patterns and 123 folding orders','JSON'],
+  [atlasPath,'33 张纸样、折痕及 159 种折法','33 nets, crease patterns and 159 folding orders','JSON'],
   ['verify/verify_atlas.py','核验图鉴与折叠过程','Check the atlas and folding paths','Python 3'],
   ['verify/verify_5668.py','独立核验 5,668 格构造及五对接缝','Check the 5,668-square net and five seam pairs','Python 3'],
   ['verify/test_atlas.py','验证器测试','Run the verifier tests','Python 3'],

@@ -3,6 +3,7 @@
 
 python3 verify/verify_atlas.py                     # covers, creases and hinge orders
 python3 verify/verify_atlas.py --motion            # also test the swept sectors
+python3 verify/verify_atlas.py --area 5032 --motion  # all six nets of this area
 python3 verify/verify_atlas.py --id N532-0002 --motion
 
 Coordinates give unit squares with right and down neighbours. Each run contains
@@ -201,11 +202,14 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('file',nargs='?',type=Path,default=ATLAS)
     ap.add_argument('--motion',action='store_true')
-    ap.add_argument('--id')
+    group=ap.add_mutually_exclusive_group()
+    group.add_argument('--id',help='check a single net by its atlas ID')
+    group.add_argument('--area',type=int,help='check all nets with this many squares')
     args=ap.parse_args()
     atlas=json.loads(args.file.read_text(encoding='utf8'))
     need(len({d['id']for d in atlas})==len(atlas),'duplicate id')
-    records=[d for d in atlas if not args.id or d['id']==args.id]
+    records=[d for d in atlas if (args.id is None or d['id']==args.id)
+             and (args.area is None or d['n']==args.area)]
     need(records,'no such sheet')
     total=hinges=0
     for rec in records:

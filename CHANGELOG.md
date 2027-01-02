@@ -2,8 +2,16 @@
 
 ## 2027-01-02
 
-- Added two 5,038-square nets, [A](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0001#atlas) and [B](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0002#atlas), for the same six cuboids. The atlas now contains 27 nets and 123 foldings.
-- Added a [six-box comparison](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en#six) with previews, perimeters and links to the animations. Switching between A and B keeps the selected dimensions.
+### Six nets of 5,032 squares
+
+- Published [all six nets](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006#six) with 36 animations. The atlas now contains 33 nets and 159 foldings.
+- Added [six seven-page PDFs](docs/print/) with a link from each diagram to the corresponding animation. The interactive comparison opens on F and keeps the selected dimensions as you switch between nets.
+- Verified all 4,186 quarter-turns with the atlas checker. Run `python3 verify/verify_atlas.py --area 5032 --motion` to repeat the checks.
+
+### Two nets of 5,038 squares
+
+- Added two 5,038-square nets, [A](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0001#atlas) and [B](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0002#atlas), for the same six cuboids. This brought the atlas to 27 nets and 123 foldings.
+- Added a [six-box comparison](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5038-0001#six) with previews, perimeters and links to the animations. Switching between A and B keeps the selected dimensions.
 - Published A3 outlines and six crease pages per net in [the print collection](docs/print/). The earlier paper and its standalone verifier still refer to 5,668 squares.
 - Checked the 1,374 new quarter-turns with the existing motion verifier. Added regression tests for the outlines, dimensions, creases and folding paths of both nets.
 

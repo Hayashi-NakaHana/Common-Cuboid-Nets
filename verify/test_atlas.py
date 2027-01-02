@@ -44,6 +44,30 @@ class Examples(unittest.TestCase):
         A,B=(checker.unfold(P,L,r)[1] for L,r in zip(d["boxes"],d["roots"]))
         self.assertEqual([len(A),len(B),len(A&B),len(A-B),len(B-A)],[13,12,10,3,2])
 
+    def test_5032_nets(self):
+        targets=[[2,6,313],[2,19,118],[2,22,103],[2,33,70],[2,38,61],[2,43,54]]
+        expected=[
+            ("N5032-0001",4300,[907,465,372,335,302,310],695),
+            ("N5032-0002",4312,[907,458,362,329,306,309],712),
+            ("N5032-0003",4444,[826,456,340,317,277,293],699),
+            ("N5032-0004",4348,[902,466,361,319,296,307],689),
+            ("N5032-0005",4162,[947,482,373,331,314,320],691),
+            ("N5032-0006",4254,[906,455,359,326,305,302],700),
+        ]
+        outlines=set()
+        for name,perimeter,creases,turns in expected:
+            with self.subTest(net=name):
+                d=next(r for r in all_nets if r["id"]==name)
+                self.assertEqual(d["n"],5032)
+                self.assertEqual(d["boxes"],targets)
+                self.assertEqual(d["counts"],creases)
+                self.assertEqual(checker.verify(d,True),(6,turns))
+                cells=set(checker.read(d))
+                rim=sum((x+dx,y+dy) not in cells for x,y in cells for dx,dy in checker.D)
+                self.assertEqual(rim,perimeter)
+                outlines.add(canonical(cells))
+        self.assertEqual(len(outlines),6)
+
     def test_5038_pair(self):
         targets=[[1,7,314],[1,20,119],[1,23,104],[1,34,71],[1,39,62],[1,44,55]]
         outlines=[]

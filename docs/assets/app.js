@@ -16,9 +16,10 @@ const label=(el,s)=>{el.setAttribute('aria-label',s);el.title=s};
 const home=G.load(atlasData.find(d=>d.n===22));
 const blankAngles=n=>Array.from({length:n},()=>[0,0]);
 const openingText=[$('followZh').innerHTML,$('followEn').innerHTML];
-// Around square 3,580, all six crease patterns are visible on either 5,038-square net.
+// Start each large sheet at a square near creases for all six targets.
 const intro=$('heroArt'),pairs=$('compareNets');
 const marks=new Map([[home.data.id,5],['N5038-0001',3579],['N5038-0002',3579]]);
+for(const d of atlasData)if(d.n===5032)marks.set(d.id,d.id==='N5032-0005'?1439:3592);
 let showCreases=true,changes=false;
 const markOf=net=>marks.get(net.data.id)??Math.floor(net.cells.length/2);
 function choose(net,i,center=true){
@@ -338,9 +339,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const a
 // The atlas is keyed by ID. Area alone does not identify a net (e.g. 532).
 const remembered=new Map(),levels=[2,3,4,5,6],levelsZh=['两重','三重','四重','五重','六重'];
 const positions=new Map();
-const variants={'N5038-0001':'A','N5038-0002':'B'};
+const variants={
+ 'N5032-0001':'A','N5032-0002':'B','N5032-0003':'C',
+ 'N5032-0004':'D','N5032-0005':'E','N5032-0006':'F',
+ 'N5038-0001':'A','N5038-0002':'B'
+};
 const sheetName=d=>num(d.n)+(variants[d.id]?' · '+variants[d.id]:'');
 function printLinks(d){
+ if(d.n===5032){
+  const name=variants[d.id];
+  return '<a href="'+net5032Path(name)+'">'+t('纸样 '+name+' 与六种折痕 · PDF','Net '+name+' and six crease patterns · PDF')+'</a>';
+ }
  const code=d.n+(variants[d.id]?'-'+variants[d.id]:'');
  const file=kind=>'print/Six-'+kind+'-'+code+'.pdf';
  if(!resources.some(r=>r.path===file('Net')))return '';
@@ -460,16 +469,18 @@ function moveStrip(e){
 $('overview').onpointerdown=e=>{$('overview').setPointerCapture(e.pointerId);moveStrip(e)};
 $('overview').onpointermove=e=>{if($('overview').hasPointerCapture(e.pointerId))moveStrip(e)};
 // Six miniature orthographic views share a common linear scale at rest.
-const featured=[...Object.keys(variants),'N5668-0001'].map(id=>atlasData.find(d=>d.id===id));
+const featured=atlasData.filter(d=>variants[d.id]||d.id==='N5668-0001');
 let six=featured[0];
 const lineAngles=blankAngles(6);
-const previews=featured.map(d=>{
- const net=G.load(d);
- return {svg:R.tip(net),rim:net.edges.filter(e=>e.j<0).length};
-});
-$('sixChoice').innerHTML=featured.map((d,i)=>
- '<button type="button" data-id="'+d.id+'" aria-controls="lineup sixSummary">'+
- math(sheetName(d))+previews[i].svg+'<span></span></button>').join('');
+const previousSix=new Map();
+$('sixAreas').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const n=Number(b.dataset.area);
+ const d=previousSix.get(n)||featured.find(v=>v.n===n);
+ if(d!==book.net.data)switchNet(d,'six');
+};
+$('sixChoice').innerHTML=featured.map(d=>
+ '<button type="button" data-id="'+d.id+'" aria-controls="lineup sixSummary" hidden></button>').join('');
 $('sixChoice').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=featured.find(v=>v.id===b.dataset.id);
@@ -488,16 +499,27 @@ function drawLine(i){
  el.innerHTML=data.map(v=>'<polygon points="'+v.vertices.map(xy).join(' ')+'" stroke="'+(v.front?'#165d56':'#65a194')+'" stroke-width=".84" stroke-linejoin="round" fill="'+(v.front?'#6eb39e':'#b7dace')+'" opacity="'+(v.front?.69:.34)+'"/>').join('');
 }
 function lineup(){
+ previousSix.set(six.n,six);
+ for(const b of $$('#sixAreas button'))flag(b,+b.dataset.area===six.n);
+ $('sixChoice').dataset.area=six.n;
  featured.forEach((d,i)=>{
   const b=$('sixChoice').children[i];
   flag(b,d===six);
-  b.lastElementChild.innerHTML=t('周长 ','Perimeter ')+math(num(previews[i].rim));
+  b.hidden=d.n!==six.n;
+  if(b.hidden)return;
+  if(!b.firstChild){
+   const net=book.net.data===d?book.net:G.load(d);
+   b.dataset.rim=net.edges.filter(e=>e.j<0).length;
+   b.innerHTML=math(sheetName(d))+R.tip(net)+'<span></span>';
+  }
+  b.lastElementChild.innerHTML=t('周长 ','Perimeter ')+math(num(b.dataset.rim));
  });
- const product=six.n/2+1;
+ const p=six.boxes[0][0],product=six.n/2+p*p;
+ for(const el of $$('[data-side]'))el.textContent=p;
  $('sixArea').textContent=six.n;
  $('sixProduct').textContent=product;
- $('factorization').setAttribute('aria-label','(q+1)(r+1) = '+six.n+'/2 + 1 = '+product);
- const pair=([,q,r])=>(q+1)+' × '+(r+1);
+ $('factorization').setAttribute('aria-label','(q+'+p+')(r+'+p+') = '+six.n+'/2 + '+p+'² = '+product);
+ const pair=([,q,r])=>(q+p)+' × '+(r+p);
  for(const el of $$('[data-factors]'))el.textContent=[pair(six.boxes[0]),pair(six.boxes.at(-1)),product].join(' = ');
  $('sixSummary').innerHTML='<a id="openSix" href="?lang='+t('zh','en')+'&amp;net='+six.id+'#atlas">'+
    t('在图鉴中看 ','Explore ')+math(sheetName(six))+t(' 的六种折法',' in the atlas')+' ↑</a><span>'+printLinks(six)+'</span>';
@@ -507,7 +529,11 @@ function lineup(){
   if(book.net.data!==six)switchNet(six);else shareSelection();
   $('sheet').focus({preventScroll:true});$('atlas').scrollIntoView({block:'start'});
  };
- $('lineup').innerHTML=six.boxes.map((d,i)=>'<button type="button" data-box="'+i+'"><strong>'+dims(d)+'</strong><svg aria-hidden="true"></svg><strong>V = '+num(vol(d))+'</strong></button>').join('');
+ $('lineup').innerHTML=six.boxes.map((d,i)=>{
+  const n=math(num(six.folds[i].length-1));
+  const turns=t('转动 '+n+' 次',n+' turns');
+  return '<button type="button" data-box="'+i+'"><strong>'+dims(d)+'</strong><svg aria-hidden="true"></svg><strong>V = '+num(vol(d))+'<span class="turnCount">'+turns+'</span></strong></button>';
+ }).join('');
  six.boxes.forEach((d,i)=>{
   const b=$('lineup').children[i];drawLine(i);
   let dragged=false;

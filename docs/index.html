@@ -7,8 +7,8 @@
 <meta name="description" content="同一张展开图能折成几种不同的长方体？追踪一格纸，比较两重至六重的折叠和折痕。">
 <title>长方体公共展开图</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2309675e' d='M1 11L17 3L35 11V25L19 33L1 25Z'/%3E%3Cpath fill='none' stroke='ivory' d='M1 11L19 19L35 11M19 19V33'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=5038">
-<link rel="preload" as="fetch" href="data/atlas.json?v=5038" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=5032-1">
+<link rel="preload" as="fetch" href="data/atlas.json?v=5032-1" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en';</script>
 </head>
 <body>
@@ -109,8 +109,8 @@
 <section id="atlas">
  <small data-en="03　/　Net atlas">03　/　纸样图鉴</small>
  <h2 data-en="One sheet, several boxes">换一张纸，还能怎么折？</h2>
- <p class="zh">图鉴收录 <span class="m">27</span> 张纸样、<span class="m">123</span> 种折法。选一组尺寸看纸样怎样合拢，或点「全部连播」依次看完同一张纸的所有折法。</p>
- <p class="en">Explore <span class="m">27</span> nets and <span class="m">123</span> foldings. Choose a set of dimensions or select “Play all” to see each box take shape in turn.</p>
+ <p class="zh">图鉴收录 <span class="m">33</span> 张纸样、<span class="m">159</span> 种折法。选一组尺寸看纸样怎样合拢，或点「全部连播」依次看完同一张纸的所有折法。</p>
+ <p class="en">Explore <span class="m">33</span> nets and <span class="m">159</span> foldings. Choose a set of dimensions or select “Play all” to see each box take shape in turn.</p>
  <div class="bench folio">
   <div id="level" class="segments"></div>
   <div class="pickRow"><label for="sheet" data-en="Net area">纸样面积</label><div class="paging"><button id="paperBack" type="button" aria-label="上一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7L9 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><select id="sheet" aria-label="纸样面积"></select><button id="paperNext" type="button" aria-label="下一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2L10 7L5 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div><span class="note" id="sheetIndex"></span></div>
@@ -153,23 +153,29 @@
 
 <section id="six">
  <small data-en="04　/　Six-box nets">04　/　六重构造</small>
- <h2 data-en="Two nets for the same six boxes">两张纸样，同样的六个长方体</h2>
- <p class="zh">纸样 A 和 B 各有 <span class="m">5,038</span> 格，周长却相差 <span class="m">12</span>。无论怎样旋转或翻面，它们都不能重合。沿各自的折痕折起，两张纸却能折出同样的六个长方体。</p>
- <p class="en">Nets A and B each contain <span class="m">5,038</span> squares. Their perimeters differ by <span class="m">12</span> units, so no rotation or reflection can make them coincide. Yet each folds into the same six cuboids.</p>
+ <h2 data-en="How many nets make the same six boxes?">同样六个盒子，能用几种纸样？</h2>
+ <p class="zh">这里有六张 <span class="m">5,032</span> 格的纸样。它们的周长各不相同，怎么旋转、翻面都不能重合。沿各自的折痕折起，每一张都能折出同样的六个长方体。</p>
+ <p class="en">Here are six nets of <span class="m">5,032</span> squares. Their perimeters are all different, so no two can coincide under a rotation or reflection. Yet each folds into the same six cuboids.</p>
+ <div id="sixAreas" role="group" aria-labelledby="areaHint">
+  <span id="areaHint" data-en="Net area">纸样面积</span>
+  <button type="button" data-area="5032" aria-controls="sixChoice lineup">5,032</button>
+  <button type="button" data-area="5038" aria-controls="sixChoice lineup">5,038</button>
+  <button type="button" data-area="5668" aria-controls="sixChoice lineup">5,668</button>
+ </div>
  <figure class="lineup">
   <div id="sixChoice" role="group" aria-labelledby="sixHint"></div>
-  <figcaption id="sixHint" data-en="Choose a net by its left end. The earlier 5,668-square net folds into a different set of boxes.">上图为各纸样的左端。选一张纸样，看看它能折出哪些盒子。早期的 5,668 格纸样对应另一组尺寸。</figcaption>
+  <figcaption id="sixHint" data-en="Each preview shows the left end of a net. Select a net, then a box to see how it folds.">缩略图显示纸样的左端。先选纸样，再点下方的盒子查看折叠过程。</figcaption>
   <div id="sixSummary" aria-live="polite"></div>
   <div id="lineup"></div>
-  <figcaption data-en="All six boxes share a scale. Drag to rotate a box or select it to open the folding in the atlas.">六个盒子按同一比例绘制。拖动盒子旋转视角，点按它在图鉴中查看折叠过程。</figcaption>
+  <figcaption data-en="All six boxes share a scale. Drag a box to rotate it. Each turn moves one hinge through 90°.">六个盒子按同一比例绘制，拖动可旋转视角。每次转动沿一条折轴折起 90°。</figcaption>
  </figure>
- <p class="zh">这六组尺寸从哪里来？设长方体的三条边长是 <span class="m">1</span>、<span class="m">q</span> 和 <span class="m">r</span>。把表面积除以 <span class="m">2</span>，再加上 <span class="m">1</span>，就得到两个整数的乘积。</p>
- <p class="en">Where do the six triples come from? Take a cuboid with side lengths <span class="m">1</span>, <span class="m">q</span> and <span class="m">r</span>. Halve its surface area and add <span class="m">1</span> to get a product of two integers.</p>
- <div class="formula"><math id="factorization"><mrow><mo>(</mo><mi mathvariant="normal">q</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi mathvariant="normal">r</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><mfrac><mn id="sixArea">5038</mn><mn>2</mn></mfrac><mo>+</mo><mn>1</mn><mo>=</mo><mn id="sixProduct">2520</mn></mrow></math></div>
- <p class="zh">例如 <span class="m" data-factors>8 × 315 = 45 × 56 = 2520</span>。把每对因数各减去 <span class="m">1</span>，就得到了第一只和最后一只盒子的另外两条边长。</p>
- <p class="en">For example, <span class="m" data-factors>8 × 315 = 45 × 56 = 2520</span>. Subtract one from each factor to get the other sides of the first and last boxes.</p>
- <p class="zh">等表面积只能给出候选尺寸。对 A、B 的每一种折法，我们都核对了每个表面格是否恰好被覆盖一次，也检查了每次转动扫过的区域。两张纸样共核验了 <span class="m">1,374</span> 次直角转动。</p>
- <p class="en">Equal surface areas give candidate dimensions. For all twelve foldings of A and B we checked that every surface square is covered exactly once. We also checked the regions swept by all <span class="m">1,374</span> quarter-turns.</p>
+ <p class="zh">设长方体的边长为 <span class="m">p</span>、<span class="m">q</span> 和 <span class="m">r</span>。把表面积除以 <span class="m">2</span>，再加上 <span class="m">p²</span>，就得到 <span class="m">(q + p)(r + p)</span>。</p>
+ <p class="en">For a cuboid with sides <span class="m">p</span>, <span class="m">q</span> and <span class="m">r</span>, halve the surface area and add <span class="m">p²</span>. The result is <span class="m">(q + p)(r + p)</span>.</p>
+ <div class="formula"><math id="factorization"><mrow><mo>(</mo><mi mathvariant="normal">q</mi><mo>+</mo><mn data-side>2</mn><mo>)</mo><mo>(</mo><mi mathvariant="normal">r</mi><mo>+</mo><mn data-side>2</mn><mo>)</mo><mo>=</mo><mfrac><mn id="sixArea">5032</mn><mn>2</mn></mfrac><mo>+</mo><msup><mn data-side>2</mn><mn>2</mn></msup><mo>=</mo><mn id="sixProduct">2520</mn></mrow></math></div>
+ <p class="zh">所选纸样的第一只和最后一只盒子对应两种分解，<span class="m" data-factors>8 × 315 = 45 × 56 = 2520</span>。每个因数减去 <span class="m" data-side>2</span>，就得到另外两条边长。</p>
+ <p class="en">The first and last boxes on the selected net give two factorizations, <span class="m" data-factors>8 × 315 = 45 × 56 = 2520</span>. Subtract <span class="m" data-side>2</span> from each factor to recover the other two sides.</p>
+ <p class="zh">为什么 <span class="m">5,032</span> 和 <span class="m">5,038</span> 只差六格？保持乘积 <span class="m">2,520</span> 不变，把厚度 <span class="m">p</span> 从 <span class="m">1</span> 增至 <span class="m">2</span>，表面积就少了 <span class="m">2 × (2² − 1²) = 6</span> 格。算式只能给出候选尺寸。对六张 <span class="m">5,032</span> 格纸样，我们还逐格核验了 <span class="m">36</span> 种表面覆盖，并检查了全部 <span class="m">4,186</span> 次转动扫过的区域。</p>
+ <p class="en">Why do the nets of <span class="m">5,032</span> and <span class="m">5,038</span> squares differ in area by just six squares? Keep the product at <span class="m">2,520</span> and raise the thickness <span class="m">p</span> from <span class="m">1</span> to <span class="m">2</span>. The area falls by <span class="m">2 × (2² − 1²) = 6</span> squares. This gives candidate dimensions. For the six nets of <span class="m">5,032</span> squares, we also checked all <span class="m">36</span> surface coverings and the regions swept by <span class="m">4,186</span> quarter-turns.</p>
  <p class="zh">早期的 <a href="?lang=zh&amp;net=N5668-0001#atlas"><span class="m">5,668</span> 格纸样</a>另有英文论文 <a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets/blob/main/proofs/Six-Seams-5668.pdf" lang="en"><em>A common net for six cuboids</em></a>，其中的面积下界只适用于文中指定的边界和接缝条件。</p>
  <p class="en">The paper <a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets/blob/main/proofs/Six-Seams-5668.pdf"><em>A common net for six cuboids</em></a> describes the earlier <a href="?lang=en&amp;net=N5668-0001#atlas"><span class="m">5,668</span>-square net</a>. Its lower bound assumes specific boundary and seam conditions.</p>
 </section>
@@ -187,15 +193,15 @@
   <p>30 格和 40 格的纸样用 <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings">Qian 等人的程序</a>求得，54 格用<a href="https://arxiv.org/abs/2608.19910">四格叠排法</a>构造。58 格和 78 格分别取自 <a href="https://www.jaist.ac.jp/~uehara/etc/origami/nets/cccg08-long.pdf#page=6">Mitani 与 Uehara 的拉伸族和螺旋族</a>。</p>
   <p>三重纸样来自 <a href="https://arxiv.org/pdf/2608.19910#page=2">Demaine 等的图 3</a> 和 <a href="https://2012.cccg.ca/papers/paper3.pdf">Shirakawa 与 Uehara 的图 2、图 8</a>。四重与五重分别选取<a href="https://arxiv.org/abs/2611.04246">原始构造与缩小后的构造</a>。同为 532 格的两张纸有不同轮廓和不同编号。</p>
   <p>四重 532 格与五重 2,128 格的原始坐标来自 Reed Silverstein 和 Conner Silverstein 的<a href="https://github.com/Sprite143/four-box-net-532">四重</a>和<a href="https://github.com/Sprite143/five-box-net-2128">五重</a>资料，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。本站重新计算折痕、安排折叠顺序并绘制动画。</p>
-  <p>林建华构造了两张 5,038 格纸样。六组尺寸与 <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard 的同面积示例</a>相同，纸样轮廓不同。</p>
-  <p>图鉴数据和独立验证器保存在同一目录时，运行 <code>python3 verify_atlas.py --motion</code> 可以核对每个表面格、折痕位置、折轴次序和转动扫过的区域。按纸厚为零、允许合拢时边界接触计算。5,668 格的独立验证器核对六种静态覆盖和论文中的接缝，不检验转动过程。重数表示已验证的折法数，未主张面积最小。</p>
+  <p>林建华在原有斜带构造的基础上，参考了 <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard 的接缝和厚度选择</a>。六张 5,032 格纸样和两张 5,038 格纸样各自与他的同面积示例有相同的六组尺寸，纸样轮廓均不同。</p>
+  <p>图鉴数据和独立验证器保存在同一目录时，运行 <code>python3 verify_atlas.py --motion</code> 可以核对每个表面格、折痕位置、折轴次序和转动扫过的区域。纸张厚度按零计算，允许每次转动的起点和终点发生边界接触。5,668 格的独立验证器核对六种静态覆盖和论文中的接缝，不检验转动过程。重数表示已验证的折法数，未主张面积最小。</p>
  </div>
  <div class="en">
   <p>The first net follows <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings/blob/4b30806f15b435e6a439c7508d9f7f4e5bc44728/README.md#basic-usage">Qian et al.</a> This pair of boxes has <a href="https://arxiv.org/pdf/2506.01079#page=13">2,263 simple nets</a>. We select representatives of known constructions and omit rotations, reflections, rescalings and parameter changes within a family. The six-box archive keeps the historical examples.</p>
   <p>We computed the 30- and 40-square nets with <a href="https://github.com/LongQianQL/CADE30-BoxUnfoldings">the SAT encoding of Qian et al.</a> and used <a href="https://arxiv.org/abs/2608.19910">four-square layers</a> for the 54-square net. The 58- and 78-square examples use <a href="https://www.jaist.ac.jp/~uehara/etc/origami/nets/cccg08-long.pdf#page=6">the stretch and spiral families of Mitani and Uehara</a>.</p>
   <p>The three-box nets follow <a href="https://arxiv.org/pdf/2608.19910#page=2">Figure 3 of Demaine et al.</a> and <a href="https://2012.cccg.ca/papers/paper3.pdf">Figures 2 and 8 of Shirakawa and Uehara</a>. The <a href="https://arxiv.org/abs/2611.04246">four- and five-box nets</a> include the original constructions and the smaller examples. The two 532-square nets have distinct outlines and IDs.</p>
   <p>Reed Silverstein and Conner Silverstein provided the original coordinates for the <a href="https://github.com/Sprite143/four-box-net-532">532-square four-box</a> and <a href="https://github.com/Sprite143/five-box-net-2128">2,128-square five-box</a> nets under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We recomputed the creases and folding orders and rendered the animations.</p>
-  <p>Jianhua Lin constructed both 5,038-square nets. They have the same target dimensions as <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard’s examples of that area</a> and different outlines.</p>
+  <p>Jianhua Lin built on his earlier diagonal strips and drew on <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard’s choices of seams and thickness</a>. The six nets of 5,032 squares and the two of 5,038 have the same dimensions as Pickard’s examples at the respective areas. Each outline is different.</p>
   <p>Save the atlas data and checker together. Run <code>python3 verify_atlas.py --motion</code> to check the surface tilings, crease locations, hinge orders and swept sectors. Paper has zero thickness. Boundaries may touch at the endpoints. The standalone checker for the 5,668-square net verifies the static coverings and the marked seams. Counts indicate verified targets. We make no claim of minimality.</p>
  </div></details>
 </section>
@@ -203,8 +209,8 @@
 <footer><a href="#top" data-en="Back to top ↑">回到页首 ↑</a><span>Common Cuboid Nets　·　Jianhua Lin　·　<a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets">GitHub</a></span><button id="fontInfo" data-en="Typography">字体与排版</button></footer>
 <dialog id="colophon"><form method="dialog"><button aria-label="关闭" class="closeDia">×</button></form><h3 data-en="Typography">字体与排版</h3><p>TeX Gyre Pagella　·　<span class="m">Euler Math</span></p><p data-en="LXGW ZhiSong MN, Source Han Serif CN and Source Han Sans CN.">霞鹜致宋 MN、思源宋体 CN 与思源黑体 CN。</p><details><summary data-en="Font notices">字体许可</summary><pre id="notices"></pre></details></dialog>
 <script src="assets/geometry.js"></script>
-<script src="assets/render.js?v=5038"></script>
-<script src="assets/resources.js?v=5038"></script>
-<script src="assets/app.js?v=5038"></script>
+<script src="assets/render.js?v=5032-1"></script>
+<script src="assets/resources.js?v=5032-1"></script>
+<script src="assets/app.js?v=5032-1"></script>
 </body>
 </html>
