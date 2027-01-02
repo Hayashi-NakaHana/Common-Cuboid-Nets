@@ -25,6 +25,10 @@ The four 5,038-square outlines can be distinguished by their perimeters. Countin
 
 The six-box paper uses the order of its Table 1. For comparison, the printable crease sheets and the atlas list the cuboids in order of increasing second side. Paper indices 1 through 6 correspond to crease pages 3, 1, 4, 5, 6 and 2. The paper draws the positive vertical axis upwards. The viewer displays rows downwards, which reflects the drawing without changing its adjacencies.
 
+## Folding viewer
+
+The fixed view of the target box and the numbered creases draw inspiration from [Galen Pickard’s folding viewer](https://galenpickard.github.io/six-box-nets/six-box-explorer.html). This atlas computes each crease from its own panel geometry and folding order. The overview, step controls, close-ups and square tracking use the same cell indices.
+
 ## Typography
 
 The printable sheets and paper were typeset with LuaLaTeX. The English text is set in TeX Gyre Pagella and the mathematical notation in Euler Math.

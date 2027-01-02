@@ -2,6 +2,12 @@
 
 ## 2027-01-02
 
+### Inspect a fold
+
+- Added a [fixed view of the finished box](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x43x54&step=30&cell=1935&view=box#foldDesk) and numbered creases to all 159 atlas foldings. Very slender boxes have a synchronized close-up.
+- Select a crease to pause at 45°, replay a single turn, or track a square by number. A link to a selected step opens the same net, box, square and camera view in either language.
+- Kept the draggable overview and the original folding orders. The player now identifies each step from the unit edges connecting the two hinged panels.
+
 ### Six nets of 5,032 squares
 
 - Published [all six nets](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006#six) with 36 animations. The atlas now contains 33 nets and 159 foldings.

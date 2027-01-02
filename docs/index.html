@@ -7,7 +7,7 @@
 <meta name="description" content="同一张展开图能折成几种不同的长方体？追踪一格纸，比较两重至六重的折叠和折痕。">
 <title>长方体公共展开图</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2309675e' d='M1 11L17 3L35 11V25L19 33L1 25Z'/%3E%3Cpath fill='none' stroke='ivory' d='M1 11L19 19L35 11M19 19V33'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=5032-1">
+<link rel="stylesheet" href="assets/style.css?v=fold-1">
 <link rel="preload" as="fetch" href="data/atlas.json?v=5032-1" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en';</script>
 </head>
@@ -109,42 +109,78 @@
 <section id="atlas">
  <small data-en="03　/　Net atlas">03　/　纸样图鉴</small>
  <h2 data-en="One sheet, several boxes">换一张纸，还能怎么折？</h2>
- <p class="zh">图鉴收录 <span class="m">33</span> 张纸样、<span class="m">159</span> 种折法。选一组尺寸看纸样怎样合拢，或点「全部连播」依次看完同一张纸的所有折法。</p>
- <p class="en">Explore <span class="m">33</span> nets and <span class="m">159</span> foldings. Choose a set of dimensions or select “Play all” to see each box take shape in turn.</p>
+ <p class="zh">图鉴收录 <span class="m">33</span> 张纸样、<span class="m">159</span> 种折法。试试<a class="stepExample" href="?lang=zh&amp;net=N5032-0006&amp;box=2x43x54&amp;step=30&amp;cell=1935&amp;view=box#foldDesk">纸样 F 的第 <span class="m">30</span> 步</a>。金色标出正在转动的部分。选「跟踪方格」，看看橙色的一格最后落在哪里。</p>
+ <p class="en">Explore <span class="m">33</span> nets and <span class="m">159</span> foldings. Try <a class="stepExample" href="?lang=en&amp;net=N5032-0006&amp;box=2x43x54&amp;step=30&amp;cell=1935&amp;view=box#foldDesk">step <span class="m">30</span> on net F</a>. The gold section turns around the highlighted crease. Choose “Track square” to see where the orange square lands.</p>
  <div class="bench folio">
   <div id="level" class="segments"></div>
   <div class="pickRow"><label for="sheet" data-en="Net area">纸样面积</label><div class="paging"><button id="paperBack" type="button" aria-label="上一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7L9 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><select id="sheet" aria-label="纸样面积"></select><button id="paperNext" type="button" aria-label="下一张纸样"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2L10 7L5 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div><span class="note" id="sheetIndex"></span></div>
   <div id="sizes" class="sizes"></div>
-  <div class="metrics" id="metrics"></div>
-  <div class="lineTools atlasModes" id="atlasJump">
-   <div class="segments">
-    <button type="button" data-view="net" data-en="Flat sheet">平纸</button>
-    <button type="button" data-view="box" data-en="Folded">成盒</button>
-    <button type="button" data-view="all" data-en="Compare">并排比较</button>
+  <div class="atlasTools">
+   <div class="metrics" id="metrics"></div>
+   <div class="lineTools atlasModes" id="atlasJump">
+    <div class="segments">
+     <button type="button" data-view="net" data-en="Flat sheet">平纸</button>
+     <button type="button" data-view="box" data-en="Folded">成盒</button>
+     <button type="button" data-view="all" data-en="Compare">并排比较</button>
+    </div>
+    <button type="button" id="atlasCycle" data-en="Play all">全部连播</button>
    </div>
-   <button type="button" id="atlasCycle" data-en="Play all">全部连播</button>
   </div>
-  <div class="stage" id="atlasArea">
-   <canvas id="atlasStage" tabindex="0" aria-label="纸样折叠演示"></canvas>
-   <button type="button" class="cam" id="atlasCamera" hidden data-en="Reset view">重置视角</button>
-   <button type="button" id="focusCell" aria-pressed="false" data-en="Zoom to square">放大选格</button>
+  <div id="foldDesk">
+   <div class="foldPane">
+    <div class="frameChoices" id="framing" role="group" aria-label="视角">
+     <button type="button" data-camera="box" data-en="Fixed box">固定盒子</button>
+     <button type="button" data-camera="whole" data-en="Whole sheet">整张纸</button>
+     <button type="button" data-camera="crease" data-en="Crease">当前折痕</button>
+     <button type="button" data-camera="cell" id="focusCell" data-en="Track square">跟踪方格</button>
+    </div>
+    <div class="stage" id="atlasArea">
+     <canvas id="atlasStage" tabindex="0" aria-label="纸样折叠演示"></canvas>
+     <button type="button" class="cam" id="atlasCamera" hidden data-en="Reset view">重置视角</button>
+    </div>
+    <div class="sceneLine">
+     <span id="atlasPhase"></span>
+     <span class="cellPicker"><label for="cellNumber"><i aria-hidden="true"></i><span data-en="Square">方格</span></label>
+      <input id="cellNumber" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="1">
+      <button type="button" id="locateCell" data-en="Locate">定位</button>
+     </span>
+    </div>
+   </div>
+   <div class="creasePane">
+    <div class="lineTools creaseHead">
+     <span id="atlasCaption"></span>
+     <button type="button" class="foldToggle" id="sideAtlas" role="switch" aria-checked="true" aria-controls="stripSet compareNets"><span class="toggleTrack" aria-hidden="true"></span><span data-en="Show creases">显示折痕</span></button>
+    </div>
+    <div id="pan"><canvas id="overview" height="60" aria-label="整张纸的位置索引"></canvas></div>
+    <div id="stripSet">
+     <canvas id="detail" aria-label="展开图与折痕"></canvas>
+     <div id="creaseLabels"></div>
+    </div>
+    <div class="panLine" id="panLine">
+     <button type="button" id="followHinge" aria-pressed="true" data-en="Follow crease">跟随折痕</button>
+     <input type="range" id="scroll" aria-label="局部位置" min="0" max="1000" value="500"><output for="scroll" id="where"></output>
+    </div>
+    <div id="stripHint" class="note"></div>
+   </div>
+   <div class="deskPlayback">
+    <div class="controlsLine">
+     <div class="keys" id="atlasKeys"></div>
+     <div class="rates" id="atlasRates"><button type="button" data-speed="0.5">0.5×</button><button type="button" aria-pressed="true" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button></div>
+     <input id="atlasTimeline" type="range" min="0" max="100" step=".0001" value="0" aria-label="图鉴播放进度">
+     <output class="m" for="atlasTimeline" id="atlasPct">0%</output>
+    </div>
+    <div class="foldReadout">
+     <div class="stepPicker">
+      <label for="foldStep" data-en="Step">第</label>
+      <input id="foldStep" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="1">
+      <span class="zh">步</span><span id="stepCount" class="m"></span>
+      <span id="atlasAction"></span>
+      <button type="button" id="replayHinge" data-en="Replay step">重播这一步</button>
+     </div>
+     <div class="note" id="playHint"></div>
+    </div>
+   </div>
   </div>
-  <div class="sceneLine"><span id="atlasPhase"></span><span id="atlasAction"></span></div>
-  <div class="controlsLine">
-   <div class="keys" id="atlasKeys"></div>
-   <div class="rates" id="atlasRates"><button type="button" data-speed="0.5">0.5×</button><button type="button" aria-pressed="true" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button></div>
-   <input id="atlasTimeline" type="range" min="0" max="100" step=".0001" value="0" aria-label="图鉴播放进度">
-   <output class="m" for="atlasTimeline" id="atlasPct">0%</output>
-  </div>
-  <div class="note" id="playHint"></div>
-  <div class="lineTools creaseHead">
-   <span id="atlasCaption"></span><button type="button" class="foldToggle" id="sideAtlas" role="switch" aria-checked="true" aria-controls="stripSet compareNets"><span class="toggleTrack" aria-hidden="true"></span><span data-en="Show creases">显示折痕</span></button>
-  </div>
-  <div id="stripSet">
-   <canvas id="detail" aria-label="展开图与折痕"></canvas>
-  </div>
-  <div id="pan"><canvas id="overview" height="60" aria-label="整张纸的位置索引"></canvas><div class="panLine"><span data-en="Position">位置</span><input type="range" id="scroll" aria-label="局部位置" min="0" max="1000" value="500"><output for="scroll" id="where"></output></div>
-  <div class="note" data-en="Drag the orange window to inspect the sheet. The narrow locator compresses its length.">拖动橙框查看局部。索引压缩了长边，上方详图保持原比例。</div></div>
   <div class="sourceLine" id="paperCredit"></div>
  </div>
  <p class="zh">这里按长方体的三条边长计数。把 <span class="m">1 × 2 × 3</span> 转个方向得到 <span class="m">3 × 1 × 2</span>，仍是同一种盒子。纸样可以旋转或翻面，纸内相邻方格的共边一律保留。</p>
@@ -194,6 +230,7 @@
   <p>三重纸样来自 <a href="https://arxiv.org/pdf/2608.19910#page=2">Demaine 等的图 3</a> 和 <a href="https://2012.cccg.ca/papers/paper3.pdf">Shirakawa 与 Uehara 的图 2、图 8</a>。四重与五重分别选取<a href="https://arxiv.org/abs/2611.04246">原始构造与缩小后的构造</a>。同为 532 格的两张纸有不同轮廓和不同编号。</p>
   <p>四重 532 格与五重 2,128 格的原始坐标来自 Reed Silverstein 和 Conner Silverstein 的<a href="https://github.com/Sprite143/four-box-net-532">四重</a>和<a href="https://github.com/Sprite143/five-box-net-2128">五重</a>资料，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。本站重新计算折痕、安排折叠顺序并绘制动画。</p>
   <p>林建华在原有斜带构造的基础上，参考了 <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard 的接缝和厚度选择</a>。六张 5,032 格纸样和两张 5,038 格纸样各自与他的同面积示例有相同的六组尺寸，纸样轮廓均不同。</p>
+  <p>固定盒子视角与折痕编号的设计参考了 <a href="https://galenpickard.github.io/six-box-nets/six-box-explorer.html">Galen Pickard 的折叠演示</a>。这里的编号按每张纸样的实际折叠次序计算。</p>
   <p>图鉴数据和独立验证器保存在同一目录时，运行 <code>python3 verify_atlas.py --motion</code> 可以核对每个表面格、折痕位置、折轴次序和转动扫过的区域。纸张厚度按零计算，允许每次转动的起点和终点发生边界接触。5,668 格的独立验证器核对六种静态覆盖和论文中的接缝，不检验转动过程。重数表示已验证的折法数，未主张面积最小。</p>
  </div>
  <div class="en">
@@ -202,15 +239,16 @@
   <p>The three-box nets follow <a href="https://arxiv.org/pdf/2608.19910#page=2">Figure 3 of Demaine et al.</a> and <a href="https://2012.cccg.ca/papers/paper3.pdf">Figures 2 and 8 of Shirakawa and Uehara</a>. The <a href="https://arxiv.org/abs/2611.04246">four- and five-box nets</a> include the original constructions and the smaller examples. The two 532-square nets have distinct outlines and IDs.</p>
   <p>Reed Silverstein and Conner Silverstein provided the original coordinates for the <a href="https://github.com/Sprite143/four-box-net-532">532-square four-box</a> and <a href="https://github.com/Sprite143/five-box-net-2128">2,128-square five-box</a> nets under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We recomputed the creases and folding orders and rendered the animations.</p>
   <p>Jianhua Lin built on his earlier diagonal strips and drew on <a href="https://galenpickard.github.io/six-box-nets/">Galen Pickard’s choices of seams and thickness</a>. The six nets of 5,032 squares and the two of 5,038 have the same dimensions as Pickard’s examples at the respective areas. Each outline is different.</p>
+  <p>The fixed view and numbered creases were inspired by <a href="https://galenpickard.github.io/six-box-nets/six-box-explorer.html">Galen Pickard’s folding viewer</a>. The numbers follow the folding order for each net in this atlas.</p>
   <p>Save the atlas data and checker together. Run <code>python3 verify_atlas.py --motion</code> to check the surface tilings, crease locations, hinge orders and swept sectors. Paper has zero thickness. Boundaries may touch at the endpoints. The standalone checker for the 5,668-square net verifies the static coverings and the marked seams. Counts indicate verified targets. We make no claim of minimality.</p>
  </div></details>
 </section>
 </main>
 <footer><a href="#top" data-en="Back to top ↑">回到页首 ↑</a><span>Common Cuboid Nets　·　Jianhua Lin　·　<a href="https://github.com/Hayashi-NakaHana/Common-Cuboid-Nets">GitHub</a></span><button id="fontInfo" data-en="Typography">字体与排版</button></footer>
 <dialog id="colophon"><form method="dialog"><button aria-label="关闭" class="closeDia">×</button></form><h3 data-en="Typography">字体与排版</h3><p>TeX Gyre Pagella　·　<span class="m">Euler Math</span></p><p data-en="LXGW ZhiSong MN, Source Han Serif CN and Source Han Sans CN.">霞鹜致宋 MN、思源宋体 CN 与思源黑体 CN。</p><details><summary data-en="Font notices">字体许可</summary><pre id="notices"></pre></details></dialog>
-<script src="assets/geometry.js"></script>
-<script src="assets/render.js?v=5032-1"></script>
+<script src="assets/geometry.js?v=fold-1"></script>
+<script src="assets/render.js?v=fold-1"></script>
 <script src="assets/resources.js?v=5032-1"></script>
-<script src="assets/app.js?v=5032-1"></script>
+<script src="assets/app.js?v=fold-1"></script>
 </body>
 </html>

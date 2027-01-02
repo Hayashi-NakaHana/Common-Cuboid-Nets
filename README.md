@@ -14,6 +14,14 @@ The sheet below folds into a 1 × 1 × 5 cuboid or a 1 × 2 × 3 cuboid. Both us
 
 The collection contains **33 nets and 159 verified foldings**. Each net is a disk made of edge-connected unit squares. All shared edges remain attached. Each folded sheet covers a cuboid of positive integer side lengths once, without gaps or overlaps. Permuting the side lengths gives the same cuboid.
 
+### Follow a fold
+
+Open [step 30 on net F](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x43x54&step=30&cell=1935&view=box#foldDesk). The box stays in place while the gold strip turns. The view pauses at 45°. Choose **Replay step** to watch the full turn from 0° to 90°. For a slender box, [step 83](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N5032-0006&box=2x6x313&step=83&cell=2524&view=box#foldDesk) shows a second, magnified view below the box.
+
+- Select a numbered crease, click a blue line or enter a step. Drag the paper or the window on the overview to look elsewhere. **Follow crease** resumes automatic panning.
+- Pick a square or enter its number. **Track square** keeps that orange square in the centre of the folding view. **Locate** finds it on the paper.
+- Drag to rotate and double-click to reset. **Whole sheet** fits the free ends in the frame. **Crease** magnifies the active hinge.
+
 | Cuboids per net | Nets | Foldings | Areas in unit squares |
 | ---: | ---: | ---: | --- |
 | [2](https://hayashi-nakahana.github.io/Common-Cuboid-Nets/?lang=en&net=N22-0001#atlas) | 6 | 12 | 22, 30, 40, 54, 58, 78 |

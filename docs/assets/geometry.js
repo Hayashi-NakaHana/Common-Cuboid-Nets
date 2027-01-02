@@ -105,12 +105,13 @@ function model(net,index){
  }
  check(pieces.length===orders.length,'panel tree');
  const root=part[orders[0]],steps=[],done=Array(pieces.length);
+ const joins=[],foldAt=new Uint16Array(2*cells.length);
  done[root]=base;
  for(let s=1;s<orders.length;s++){
   const code=orders[s],i=Math.floor(code/4),d=code%4,j=to[code],a=part[i],b=part[j];
   check(j>=0&&done[a]&&!done[b]&&(flag(i,d)&bit),'hinge order');
-  const h={a,b,d,i,j,t:cells[i][d%2]+(d<2?1:0)};
-  steps.push(h);done[b]=bend(done[a],h,1);
+  const h={a,b,d,i,j,t:cells[i][d%2]+(d<2?1:0),step:s,lo:Infinity,hi:-Infinity,length:0};
+  steps.push(h);joins[b]=h;done[b]=bend(done[a],h,1);
  }
  const normals=cells.map((p,i)=>done[part[i]].n);
  const faces=normals.map(n=>n[0]||n[1]*2||n[2]*3);
@@ -131,12 +132,26 @@ function model(net,index){
   const hinge=faces[i]!==faces[j];
   check(hinge===!!(e.bits&bit),'shifted crease');
   if(!hinge){p.lines.push(seg);continue}
+  // One step can span many unit edges. Use the two incident rigid panels
+  // to recover its complete line, including westward and northward turns.
+  const other=part[j],h=joins[p.id]?.a===other?joins[p.id]:joins[other];
+  check(h&&((h.a===p.id&&h.b===other)||(h.a===other&&h.b===p.id)),'hinge panels');
+  const vertical=h.d%2===0;
+  check(vertical?x1===x2&&x1===h.t:y1===y2&&y1===h.t,'hinge axis');
+  foldAt[2*i+e.d]=h.step;
+  h.lo=Math.min(h.lo,vertical?y1:x1,vertical?y2:x2);
+  h.hi=Math.max(h.hi,vertical?y1:x1,vertical?y2:x2);
+  h.length++;
   count++;
   const a=done[part[i]],b=done[part[j]];
   check(point(a,x1,y1).join()===point(b,x1,y1).join()&&point(a,x2,y2).join()===point(b,x2,y2).join(),'detached edge');
   p.seams.push(seg);
  }
  check(count===data.counts[index],'unit crease count');
+ for(const h of steps){
+  check(h.length===h.hi-h.lo,'disconnected hinge');
+  h.line=h.d%2?[h.lo,h.t,h.hi,h.t]:[h.t,h.lo,h.t,h.hi];
+ }
  // Convex hulls of the panels provide tight bounds without visiting every
  // cell on each frame. Straight portions of the contour are coalesced.
  for(const p of pieces){
@@ -150,7 +165,7 @@ function model(net,index){
   p.hull=hull(endpoints);
   p.rects=rectangles(p.ids,cells);
  }
- const m={net,index,root,pieces,part,steps,closed:done,size,faces,surfaceCounts,limits};
+ const m={net,index,root,pieces,part,steps,foldAt,closed:done,size,faces,surfaceCounts,limits};
  m.finish=finishBasis(m);
  return m;
 }
@@ -230,10 +245,27 @@ function finishBasis(m){
  }
  return best;
 }
-function projection(m,q,lean,drag=[0,0]){
+function foldState(m,q){
+ const n=m.steps.length,v=clamp(q)*n,step=clamp(Math.ceil(v-1e-8),1,n);
+ const turn=smooth(v-step+1);
+ return {step,turn,angle:Math.round(90*turn),hinge:m.steps[step-1]};
+}
+// The hinge order visits every parent before any of its children.
+// Reuse this set while a single step is turning in both views.
+function movingPanels(m,h){
+ if(m.turning?.hinge===h)return m.turning.panels;
+ const panels=new Uint8Array(m.pieces.length);
+ panels[h.b]=1;
+ for(let j=h.step;j<m.steps.length;j++){
+  const child=m.steps[j];panels[child.b]=panels[child.a];
+ }
+ m.turning={hinge:h,panels};
+ return panels;
+}
+function projection(m,q,lean,drag=[0,0],locked=false){
  const ang=m.net.angle,turn=(m.net.data.n===22?-.25:-.1)*lean;
  const baseView=camera(ang+turn,-.66*lean);
- const M=product(dragView(...drag),blendCamera(baseView,m.finish,smooth((q-.52)/.48)));
+ const M=product(dragView(...drag),locked?m.finish:blendCamera(baseView,m.finish,smooth((q-.52)/.48)));
  const transforms=pose(m,q),memo=new Map(),layers=[];
  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  for(const p of m.pieces){
@@ -241,7 +273,7 @@ function projection(m,q,lean,drag=[0,0]){
   let f=memo.get(F);
   if(!f){f={o:apply(M,F.o),u:apply(M,F.u),v:apply(M,F.v),n:apply(M,F.n)};memo.set(F,f)}
   const {o,u,v}=f;
-  for(const [x,y] of p.hull){
+  if(!locked)for(const [x,y] of p.hull){
    const a=o[0]+u[0]*x+v[0]*y,c=o[1]+u[1]*x+v[1]*y;
    l=Math.min(l,a);r=Math.max(r,a);t=Math.min(t,c);b=Math.max(b,c);
   }
@@ -249,6 +281,14 @@ function projection(m,q,lean,drag=[0,0]){
  }
  const map=layers.slice();
  layers.sort((a,b)=>a.z-b.z);
+ if(locked){
+  // Centre and scale depend on the finished cuboid alone. Its frame
+  // stays still even when an unfolded tail swings far beyond the canvas.
+  for(const x of m.limits[0])for(const y of m.limits[1])for(const z of m.limits[2]){
+   const [a,c]=apply(M,[x,y,z]);
+   l=Math.min(l,a);r=Math.max(r,a);t=Math.min(t,c);b=Math.max(b,c);
+  }
+ }
  return {m,q,M,layers,map,cx:(l+r)/2,cy:(t+b)/2,w:r-l,h:b-t};
 }
 function corner(P,i,dx=0,dy=0){
@@ -268,5 +308,5 @@ function locate(P,x,y){
  }
  return result;
 }
-return {load,pose,projection,corner,locate,point,DIR,CORNERS,clamp,smooth,mix,sum,diff,mul,dot,cross,unit,apply,product,camera,dragView,key};
+return {load,pose,projection,foldState,movingPanels,corner,locate,point,DIR,CORNERS,clamp,smooth,mix,sum,diff,mul,dot,cross,unit,apply,product,camera,dragView,key};
 })();

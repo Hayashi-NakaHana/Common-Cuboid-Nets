@@ -21,6 +21,7 @@ const intro=$('heroArt'),pairs=$('compareNets');
 const marks=new Map([[home.data.id,5],['N5038-0001',3579],['N5038-0002',3579]]);
 for(const d of atlasData)if(d.n===5032)marks.set(d.id,d.id==='N5032-0005'?1439:3592);
 let showCreases=true,changes=false;
+let followHinge=true,preferredCamera=null;
 const markOf=net=>marks.get(net.data.id)??Math.floor(net.cells.length/2);
 function choose(net,i,center=true){
  if(!Number.isInteger(i)||i<0||i>=net.cells.length)return;
@@ -30,6 +31,7 @@ function choose(net,i,center=true){
  if(net===book.net){
   if(center)centerStrip(i);
   book.draw();drawStrip();
+  if(book.inspect&&book.net!==home)shareSelection('foldDesk',true);
  }
 }
 function follow(){
@@ -158,7 +160,7 @@ function compare(){
 }
 for(const b of ['turn','sideAtlas'])$(b).onclick=()=>{
  showCreases=!showCreases;
- compare();drawStrip();
+ compare();book.draw();drawStrip();
 };
 $('only').onclick=()=>{changes=!changes;compare()};
 setupSmall(intro,heroAngles);setupSmall(pairs,pairAngles);
@@ -183,11 +185,11 @@ function route(net,mode,target){
  }else{
   const ids=mode==='cycle'?net.data.boxes.map((_,i)=>i):[target];
   ids.forEach((k,j)=>{
-   const sec=clamp(.29*(net.data.folds[k].length-1),5.8,net.data.n>2500?36:19);
-   add(k,1.1,'lift');add(k,sec,'fold',true);
+   const sec=clamp(.36*(net.data.folds[k].length-1),5.8,net.data.n>2500?52:21);
+   add(k,sec,'fold',true);
    if(mode==='cycle'){
     add(k,1.65,'box');
-    if(j+1<ids.length){add(k,sec*.59,'undo',true);add(k,.85,'lower')}
+    if(j+1<ids.length)add(k,sec*.59,'undo',true);
     else{add(k,.85,'fade');add(k,.65,'compare')}
    }
   });
@@ -196,12 +198,16 @@ function route(net,mode,target){
   const s=slots.find(a=>time<a.end-1e-7)||slots.at(-1),k=s.k;
   const v=time>=s.end-1e-7?1:time<=s.start+1e-7?0:clamp((time-s.start)/(s.end-s.start)),stage=s.stage;
   const q=stage==='lift'||stage==='lower'?0:stage==='fold'?v:stage==='undo'?1-v:1;
-  const lean=stage==='lift'?smooth(v):stage==='lower'?1-smooth(v):1;
+  const lean=mode!=='lesson'?smooth(q/.12):stage==='lift'?smooth(v):stage==='lower'?1-smooth(v):1;
   const compare=stage==='fade'?smooth(v):stage==='compare'?1:0;
   const stepCount=net.data.folds[k].length-1,step=Math.round(q*stepCount);
   return {index:k,stage,q,lean,compare,step,stepCount};
  }
- return {end,stops,frame};
+ function atStep(k,step,part){
+  const f=slots.find(a=>a.stage==='fold'&&a.k===k);
+  return f.start+(step-1+part)*(f.end-f.start)/(net.data.folds[k].length-1);
+ }
+ return {end,stops,frame,atStep};
 }
 const controlsZh=['从头开始','上一步','播放','下一步','跳到结尾','暂停'],controlsEn=['Restart','Step back','Play','Step forward','Go to the end','Pause'];
 const players=[];
@@ -246,18 +252,24 @@ class Player{
   this.tick=now=>{
    if(!this.playing)return;
    const dt=clamp(now-this.last,0,180);
-   this.last=now;this.time=Math.min(this.time+dt*this.rate/1000,this.track.end);
+   this.last=now;
+   const replay=this.replay;
+   if(replay){
+    replay.fraction=clamp(replay.fraction+dt*this.rate/1650);
+    this.time=this.track.atStep(this.index,replay.step,replay.fraction);
+   }else this.time=Math.min(this.time+dt*this.rate/1000,this.track.end);
    this.draw();
-   if(this.time>=this.track.end)this.pause();
+   if(this.time>=this.track.end||replay?.fraction===1)this.pause();
    else this.animation=requestAnimationFrame(this.tick);
   };
  }
  set(net,mode,k=0,end=false){
-  this.pause();this.mode=mode;this.net=net;this.index=k;this.focus=false;this.compareIndex=null;
+  this.pause();this.mode=mode;this.net=net;this.index=k;this.compareIndex=null;
+  this.inspect=false;this.replay=null;this.stripFrame=null;
   this.track=route(net,mode,k);this.time=end?this.track.end:0;
   this.angles=blankAngles(net.data.boxes.length);
  }
- resetAngles(){this.angles=blankAngles(this.net.data.boxes.length);this.focus=false;this.draw()}
+ resetAngles(){this.angles=blankAngles(this.net.data.boxes.length);this.draw()}
  labels(){
   this.buttons.forEach((b,i)=>{
    const j=(i===2&&this.playing)?5:i;
@@ -267,18 +279,43 @@ class Player{
  }
  pause(){
   if(!this.playing)return;
-  this.playing=false;cancelAnimationFrame(this.animation);this.labels();
+  this.playing=false;this.replay=null;cancelAnimationFrame(this.animation);this.labels();
   if(this.atlas)flag($('atlasCycle'),false);
  }
  play(){
   for(const o of players)o.pause();
-  if(this.time>=this.track.end-1e-6){this.time=0;this.compareIndex=null}
+  if(this.atlas&&!this.replay)clearStepLink();
+  if(!this.replay&&this.time>=this.track.end-1e-6){this.time=0;this.compareIndex=null}
+  this.inspect=false;
   this.playing=true;this.last=performance.now();this.labels();this.draw();
   this.animation=requestAnimationFrame(this.tick);
  }
  toggle(){if(this.playing)this.pause();else this.play()}
- go(time){this.pause();this.time=clamp(time,0,this.track.end);this.draw()}
+ go(time){
+  if(this.atlas)clearStepLink();
+  this.pause();this.inspect=false;this.time=clamp(time,0,this.track.end);this.draw();
+ }
+ // Inspect a real hinge halfway through its quarter turn. Replaying one
+ // step uses exactly the same pose function as continuous playback.
+ selectStep(value,replay=false){
+  this.pause();
+  const k=this.index,step=clamp(Math.round(value),1,this.net.model(k).steps.length);
+  if(this.mode!=='one'){
+   this.mode='one';this.track=route(this.net,'one',k);this.compareIndex=null;
+  }
+  this.inspect=!replay;
+  this.time=this.track.atStep(k,step,replay?0:.5);
+  if(replay)this.replay={step,fraction:0};
+  this.stripFrame=null;
+  if(replay)this.play();else this.draw();
+  const point=R.creaseMap(this.net.model(k))[step-1];
+  if(view.limit>0&&Math.abs(view.center-point.x)>view.span*.42)drawStrip(point.x);
+ }
  step(direction){
+  if(this.atlas&&this.inspect){
+   const n=this.frame.active.step+direction;
+   if(n>0&&n<=this.frame.stepCount){this.selectStep(n);shareSelection('foldDesk',true);return}
+  }
   const stops=this.track.stops;
   if(direction===1)this.go(stops.find(s=>s>this.time+1e-6)??this.track.end);
   else{
@@ -292,35 +329,67 @@ class Player{
   if(f.compare===1&&this.compareIndex!==null)f.index=this.compareIndex;
   const k=f.index;
   const flat=f.q<=1e-8,all=f.compare>.5,closed=f.q>=1-1e-8;
-  if(a&&this.index!==k){this.index=k;updateSize();drawStrip()}
+  if(a&&this.index!==k){this.index=k;updateSize()}
   this.index=k;this.frame=f;
   const selected=markOf(this.net),d=this.net.data.boxes[k];
   const spans=a?'#atlasJump [data-view]':'#jump button';
   const tab=a?(all?'all':flat?'net':closed?'box':''):(all?'100':flat?'0':k?'90':'36');
   for(const el of $$(spans))flag(el,(a?el.dataset.view:el.dataset.at)===tab);
   const fraction=this.time*100/end;
-  this.timeline.value=fraction;this.pct.value=Math.round(fraction)+'%';
+  this.timeline.value=fraction;
+  this.pct.value=fraction>0&&fraction<.5?'<1%':fraction>=99.5&&this.time<end?'>99%':Math.round(fraction)+'%';
   this.buttons[0].disabled=this.buttons[1].disabled=this.time<=1e-8;
   this.buttons[3].disabled=this.buttons[4].disabled=this.time>=end-1e-8;
-  this.camera.hidden=!(this.focus||this.angles.some(pair=>pair.some(v=>v!==0)));
+  this.camera.hidden=!this.angles.some(pair=>pair.some(v=>v!==0));
   if(a){
    flag($('atlasCycle'),this.playing&&this.mode==='cycle');
-   $('focusCell').disabled=all;flag($('focusCell'),!all&&this.focus);
-   $('focusCell').textContent=this.focus&&!all?t('看全图','Zoom out'):t('放大选格','Zoom to square');
+   f.lens=this.lens;
+   f.stepCount=this.net.model(k).steps.length;
+   f.active=G.foldState(this.net.model(k),f.q);
+   if(this.replay?.fraction===0)f.active={step:this.replay.step,angle:0,turn:0,hinge:this.net.model(k).steps[this.replay.step-1]};
+   f.highlight=showCreases;
+   f.detailLabel=t('第 '+f.active.step+' 步 · 局部放大','Step '+f.active.step+' · Close-up');
+   for(const b of $('framing').children){
+    flag(b,!all&&b.dataset.camera===this.lens);
+    b.disabled=all;
+   }
    this.canvas.classList.toggle('multi',all&&this.net.data.boxes.length>=3);
   }
   if(a){
    const hint=this.net.data.n!==22&&all?
     t('各盒按窗口分别缩放。可拖动任意一个盒子，单独旋转。','Each box is scaled to its own frame. Drag any box to rotate it independently.'):
-    t('点选一格，拖动旋转。左右方向键可逐轴折叠或展开。','Select a square and drag to rotate. Use the arrow keys to move one hinge at a time.');
+    t('拖动旋转，双击复位。按左右键逐步查看。','Drag to rotate. Double-click to reset. Use ← and → to step.');
    if($('playHint').textContent!==hint)$('playHint').textContent=hint;
   }
-  this.views=R.scene(this.canvas,this.net,f,selected,this.angles,this.focus,a?[t('完整纸样','Whole sheet'),t('选格附近','Around the selected square'),t('整体视图','Full view')]:null);
+  this.views=R.scene(this.canvas,this.net,f,selected,this.angles);
   const title=a?dims(d):k?t('短盒','Short box'):t('细长盒','Long box');
   let state=all?t('并排比较','Side by side'):flat?t('同一张平纸','Flat sheet'):closed?t('合拢','Folded'):f.stage==='undo'?t('展开','Unfolding'):t('折叠','Folding');
-  this.read.innerHTML=(flat||all?'':(a?math(title):title)+' · ')+state;
+  const text=(flat||all?'':(a?'<span class="targetName">'+math(title)+' · </span>':title+' · '))+state;
+  if(this.read.innerHTML!==text)this.read.innerHTML=text;
+  if(a){
+   const {step,angle,hinge}=f.active;
+   const current=$('foldStep'),cell=$('cellNumber');
+   if(document.activeElement!==current)current.value=step;
+   if(document.activeElement!==cell)cell.value=selected+1;
+   current.max=f.stepCount;cell.max=this.net.cells.length;
+   $('stepCount').textContent='/ '+f.stepCount;
+   $('replayHinge').disabled=all;
+   this.info.innerHTML=math(angle+'°')+'<span>'+t(math(hinge.length)+' 条边',math(hinge.length)+(hinge.length===1?' edge':' edges'))+'</span>';
+   this.timeline.setAttribute('aria-valuetext',state+' '+step+' / '+f.stepCount+' · '+angle+'°');
+   this.canvas.dataset.lens=all?'compare':this.lens;
+   this.canvas.dataset.step=step;this.canvas.dataset.angle=angle;
+   const id=k+':'+step;
+   if(id!==this.stripFrame){
+    this.stripFrame=id;
+    const point=R.creaseMap(this.net.model(k))[step-1];
+    const pan=followHinge&&showCreases&&!all;
+    const shift=view?.A!==this.net.view||Math.abs(point.x-view.center)>view.span*.34;
+    drawStrip(pan&&shift?point.x:null);
+   }
+   return;
+  }
   const item=math(num(selected+1)),n=math(num(this.net.data.n));
-  this.info.innerHTML=all?t('同一格 · ','Same square · ')+item:flat?t('第 '+item+' 格，共 '+n+' 格','Square '+item+' of '+n):closed?(a?'':math(dims(d))+'　')+math('V = '+num(vol(d)))+'　'+t('第 '+item+' 格','Square '+item):
+  this.info.innerHTML=all?t('同一格 · ','Same square · ')+item:flat?t('第 '+item+' 格，共 '+n+' 格','Square '+item+' of '+n):closed?math(dims(d))+'　'+math('V = '+num(vol(d)))+'　'+t('第 '+item+' 格','Square '+item):
     t('折轴 ','Hinges ')+math(f.step+' / '+f.stepCount);
   this.timeline.setAttribute('aria-valuetext',this.read.textContent+' '+this.pct.value);
  }
@@ -356,12 +425,21 @@ function printLinks(d){
  return '<a href="'+file('Net')+'">'+t('完整纸样','Net PDF')+'</a> · '+
         '<a href="'+file('Creases')+'">'+t('六种折痕图','Creases PDF')+'</a>';
 }
-function shareSelection(anchor='atlas'){
+function shareSelection(anchor='atlas',step=false){
  const u=new URL(location.href);
  u.searchParams.set('net',book.net.data.id);
  u.searchParams.set('box',book.net.data.boxes[book.index].join('x'));
+ for(const key of ['step','cell','view'])u.searchParams.delete(key);
+ if(step){
+  u.searchParams.set('step',book.frame.active.step);
+  u.searchParams.set('cell',markOf(book.net)+1);
+  u.searchParams.set('view',book.lens);
+ }
  u.hash=anchor;
  history.replaceState(null,'',u);
+}
+function clearStepLink(){
+ if(new URLSearchParams(location.search).has('step'))shareSelection('foldDesk');
 }
 let region=.5,view;
 function chooseNet(d,k=0,closed=false){
@@ -369,13 +447,14 @@ function chooseNet(d,k=0,closed=false){
  const net=d===home.data?home:d===book.net?.data?book.net:G.load(d);
  remembered.set(d.boxes.length,d);
  book.set(net,'one',k,closed);
+ book.lens=preferredCamera||(d.n>=106?'box':'whole');
  region=positions.get(d.id)??.5;
  if(!positions.has(d.id)){
   const A=R.sheetView(net),p=A.points[markOf(net)];
   region=clamp((p.x-A.l)/A.w);
  }
  atlasControls();book.draw();drawStrip();
- if(!positions.has(d.id)){centerStrip(markOf(net));drawStrip()}
+ if(!followHinge&&!positions.has(d.id)){centerStrip(markOf(net));drawStrip()}
  if(featured.includes(d)&&six!==d){six=d;lineup()}
 }
 function switchNet(d,anchor){
@@ -392,6 +471,7 @@ function atlasControls(){
  $('sheetIndex').innerHTML=math(row.indexOf(d)+1+' / '+row.length)+'　'+t(d.zh,d.en);
  label($('paperBack'),t('上一张纸样','Previous net'));label($('paperNext'),t('下一张纸样','Next net'));
  $('sizes').style.setProperty('--n',K<4?K:K===4?2:3);
+ $('sizes').style.setProperty('--boxes',K);
  $('sizes').innerHTML=d.boxes.map((v,i)=>'<button type="button" data-box="'+i+'">'+dims(v)+'</button>').join('');
  const credit=d.url?'<a href="'+d.url+'">'+d.author+'</a>':t('林建华','Jianhua Lin');
  const prints=printLinks(d);
@@ -423,47 +503,126 @@ $('sizes').onclick=e=>{
 };
 $('atlasJump').onclick=e=>{
  const b=e.target.closest('[data-view]');if(!b)return;
- const state=b.dataset.view,k=book.index;
+ const state=b.dataset.view,k=book.index,angles=book.angles;
  if(state==='all'){book.set(book.net,'cycle',k,true);book.compareIndex=k}
  else book.set(book.net,'one',k,state==='box');
- book.draw();updateSize();drawStrip();
+ book.angles=angles;
+ book.draw();updateSize();drawStrip();shareSelection();
 };
 $('atlasCycle').onclick=()=>{
  if(book.playing&&book.mode==='cycle'){book.pause();return}
  if(book.mode!=='cycle'||book.time>=book.track.end-1e-6){
-  book.set(book.net,'cycle');updateSize();drawStrip();
+  book.set(book.net,'cycle');updateSize();
  }
  book.play();
 };
-$('focusCell').onclick=()=>{book.focus=!book.focus;book.draw()};
+function cameraMode(id){
+ if(id==='cell'&&book.lens==='cell')id=book.previousLens||'box';
+ if(book.lens!=='cell')book.previousLens=book.lens;
+ preferredCamera=book.lens=id;
+ if(id==='cell')locateCell();
+ if(id==='crease')drawStrip(R.creaseMap(book.net.model(book.index))[book.frame.active.step-1].x);
+ book.draw();
+ if(book.inspect)shareSelection('foldDesk',true);
+}
+$('framing').onclick=e=>{
+ const b=e.target.closest('[data-camera]');if(b)cameraMode(b.dataset.camera);
+};
+function locateCell(){
+ const i=markOf(book.net);
+ if(view.limit>0){followHinge=false;drawStrip(view.A.points[i].x)}
+ if(book.inspect)shareSelection('foldDesk',true);
+}
+$('locateCell').onclick=locateCell;
+function inspectStep(step){
+ book.selectStep(step);
+ shareSelection('foldDesk',true);
+}
+function numericInput(el,onChange){
+ el.addEventListener('focus',()=>{book.pause();el.select()});
+ el.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();el.blur()}
+  if(e.key==='Escape'){el.value='';el.blur()}
+ });
+ el.addEventListener('change',()=>{
+  if(!el.value)return;
+  const n=clamp(Math.round(+el.value),1,+el.max);el.value=n;
+  onChange(n);
+ });
+ el.addEventListener('blur',()=>book.draw());
+}
+numericInput($('cellNumber'),n=>{choose(book.net,n-1);locateCell()});
+numericInput($('foldStep'),inspectStep);
+$('replayHinge').onclick=()=>book.selectStep(book.frame.active.step,true);
+$('followHinge').onclick=()=>{
+ followHinge=!followHinge;
+ drawStrip(followHinge?view.creases[book.frame.active.step-1].x:null);
+};
 function centerStrip(i){
  if(view?.limit>0&&view.A===book.net.view)region=clamp((view.A.points[i].x-view.A.l-view.span/2)/view.limit);
 }
-function drawStrip(){
+function placeLabels(){
+ const el=$('creaseLabels'),buttons=new Map([...el.children].map(b=>[+b.dataset.step,b]));
+ for(const p of view.labels){
+  let b=buttons.get(p.id);
+  if(!b){
+   b=document.createElement('button');b.type='button';b.dataset.step=p.id;
+   b.textContent=p.id;b.setAttribute('aria-controls','atlasStage foldStep');
+   el.append(b);
+  }
+  buttons.delete(p.id);
+  label(b,t('第 '+p.id+' 步，查看折痕','Inspect crease '+p.id));
+  flag(b,view.active===p.id);
+  b.style.left=p.u+'px';b.style.top=p.v+'px';b.style.width=(p.r-p.l)+'px';
+ }
+ for(const b of buttons.values())b.remove();
+}
+$('creaseLabels').onpointerdown=()=>book.pause();
+$('creaseLabels').onclick=e=>{
+ const b=e.target.closest('button');if(b)inspectStep(+b.dataset.step);
+};
+function drawStrip(centreX=null){
  const {net,index:k}=book,mark=markOf(net);
- const a=R.sheetView(net);
- const height=Math.round(clamp(($('detail').clientWidth-18)*a.h/Math.min(24,a.w)+16,112,258));
  const el=$('detail');
- el.style.height=height+'px';
+ if(!el.clientWidth||!el.clientHeight)return;
  el.setAttribute('aria-label',dims(net.data.boxes[k])+' · '+(showCreases?t('展开图与折痕','Net with creases'):t('展开图','Net')));
- view=R.strip(el,net,k,mark,showCreases,region);
+ const step=book.frame?.active?.step||1;
+ view=R.strip(el,net,k,mark,showCreases,region,step,centreX);
+ region=view.region;
+ placeLabels();
  const pan=view.limit>.001;
- $('pan').hidden=!pan;
- $('atlasCaption').innerHTML=(pan?t('局部','Detail'):t('完整纸样','Whole net'))+'　'+math(dims(net.data.boxes[k]));
+ $('pan').hidden=$('panLine').hidden=!pan;
+ $('atlasCaption').innerHTML=(showCreases?t('折痕图','Creases'):t('纸样','Net'))+'　'+math(dims(net.data.boxes[k]));
+ flag($('followHinge'),followHinge&&showCreases);$('followHinge').disabled=!showCreases;
+ const hint=(pan?t('拖动查看局部。','Drag to pan. '):'')+(showCreases?t('点编号看折痕，点方格作标记。','Pick a step or mark a square.'):t('点方格作标记。','Tap to mark a square.'));
+ if($('stripHint').textContent!==hint)$('stripHint').textContent=hint;
  if(pan){
   R.overview($('overview'),view,mark);
   $('scroll').value=region*1000;$('where').value=Math.round(region*100)+'%';
  }
 }
-$('scroll').oninput=e=>{region=+e.target.value/1000;drawStrip()};
+$('scroll').oninput=e=>{followHinge=false;region=+e.target.value/1000;drawStrip()};
 {
  const el=$('detail');
- gestures(el,(_,x,y)=>({i:view.hit(x,y),origin:region,spin:view.limit>0}),({origin},dx)=>{
-  region=clamp(origin-dx/(el.clientWidth-18)*view.span/view.limit);drawStrip();
- },o=>choose(book.net,o.i,false));
+ gestures(el,(e,x,y)=>{
+  book.pause();
+  return {i:view.hit(x,y),step:view.stepAt(x,y,e.pointerType==='touch'),origin:region,spin:view.limit>0};
+ },({origin},dx)=>{
+  followHinge=false;region=clamp(origin-dx/(el.clientWidth-18)*view.span/view.limit);drawStrip();
+ },o=>{
+  if(o.step)inspectStep(o.step);
+  else if(o.i>=0){choose(book.net,o.i,false);if(book.inspect)shareSelection('foldDesk',true)}
+ });
+ el.addEventListener('pointermove',e=>{
+  if(e.buttons||e.pointerType==='touch')return;
+  const n=view.stepAt(e.offsetX,e.offsetY,false);
+  el.style.cursor=n?'pointer':'crosshair';
+  el.title=n?t('第 '+n+' 步','Step '+n):'';
+ });
 }
 function moveStrip(e){
- const b=$('overview').getBoundingClientRect(),ratio=clamp((e.clientX-b.left-7)/(b.width-14));
+ followHinge=false;
+ const b=$('overview').getBoundingClientRect(),ratio=clamp((e.clientX-b.left-8)/(b.width-16));
  region=clamp((ratio*view.A.w-view.span/2)/view.limit);drawStrip();
 }
 $('overview').onpointerdown=e=>{$('overview').setPointerCapture(e.pointerId);moveStrip(e)};
@@ -554,6 +713,10 @@ function language(){
  $('toc').innerHTML=$$('main section').map((el,i)=>'<a href="#'+el.id+'"><b>0'+(i+1)+'</b>'+el.querySelector('h2').textContent+'</a>').join('');
  for(const [id,a,b] of [['timeline','折叠演示进度','Folding progress'],['stage','两种折法，拖动旋转','Two foldings, drag to rotate'],['camera','重置视角','Reset view'],['scroll','纸样位置','Net position'],['overview','纸样索引','Overview'],['heroArt','同一张纸，两种长方体','One sheet, two cuboids'],['sheet','纸样面积','Net area'],['atlasTimeline','图鉴播放进度','Atlas playback'],['atlasStage','图鉴折叠演示','Atlas folding animation']])$(id).setAttribute('aria-label',t(a,b));
  label($('camera'),t('重置视角','Reset view'));
+ label($('foldStep'),t('输入折叠步数','Go to folding step'));
+ label($('cellNumber'),t('输入方格编号','Select square by number'));
+ label($('locateCell'),t('在纸样上找到橙色方格','Find the marked square on the net'));
+ $('framing').setAttribute('aria-label',t('取景方式','Camera view'));
  label(document.querySelector('.closeDia'),t('关闭','Close'));
  $('downloads').innerHTML=resources.map((r,i)=>'<a download="'+r.file+'" href="'+r.src+'" data-res="'+i+'"><span>'+t(r.zh,r.en)+'</span><span>'+r.type+'　↓</span></a>').join('');
  hero();compare();lineup();atlasControls();drawStrip();
@@ -577,7 +740,11 @@ const resize=()=>{
 };
 const initial=atlasData.find(d=>d.id===params.get('net'))||atlasData.find(d=>d.n===54&&d.boxes.length===2);
 const initialBox=initial.boxes.findIndex(b=>b.join('x')===params.get('box'));
+const firstCell=Number(params.get('cell')),firstStep=Number(params.get('step'));
+if(Number.isInteger(firstCell)&&firstCell>0&&firstCell<=initial.n)marks.set(initial.id,firstCell-1);
+if(['box','whole','crease','cell'].includes(params.get('view')))preferredCamera=params.get('view');
 chooseNet(initial,Math.max(0,initialBox));
+if(Number.isInteger(firstStep)&&firstStep>0&&firstStep<=book.frame.stepCount)book.selectStep(firstStep);
 language();
 const observer=new ResizeObserver(resize);
 for(const el of [$('stageArea'),$('atlasArea'),$('stripSet')])observer.observe(el);
